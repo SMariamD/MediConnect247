@@ -1,0 +1,492 @@
+                    Applied Development Operations (DevOps)
+                             Coursework Semester 2: 24/25
+
+              A Digital version of the Coursework should be submitted via Canvas.
+                            no later than 11:59pm on submission dates
+
+
+ Important: Read through this document carefully before you begin to work on your assignment.
+
+
+Course Lecturer Contact Details
+Abrar Ullah (Dubai) Email: a.ullah@hw.ac.uk
+
+
+
+Overview
+This coursework contributes 70% of your mark for the course (the other 30% comes from two class
+tests). The coursework involves design, development, staging and deployment operations of an
+application. The application has been chosen to be complex enough to enable you to demonstrate
+understanding of software development architectures, security design and automation, continuous
+integration (CI), continuous development/delivery (CD), continuous monitoring and operations in
+pre-production and production environments.
+The scenario is based around a patient information system in a busy tertiary care hospital.
+You should work in groups of 4-5, with the group collaborating over the design and implementation
+of the application. Larger groups will be expected to achieve proportionally more. All group
+members are required to contribute to design, implementation and report writing. To ensure
+fairness, each group member will be asked to assess the contribution of other members using a peer
+review form. If there are significant differences between levels of contribution, then marks will be
+adjusted accordingly.
+
+
+Project Outline
+You are assigned a project to develop a system for a tertiary care hospital that serves approximately
+2000 patients daily. There are three entry routes for patients depending on their health conditions.
+Patients needing urgent attention are admitted to the hospital through Accident and Emergency
+(A&E) Department. Patients visit the Outdoor Patient Department (OPD) for their routine checkup
+on a pre-booked appointment or on a first come first serve basis.
+
+There is a total of 36 wards which are operational under 9 departments including Medicine, Surgery,
+Orthopedics, Pediatrics, ENT, Ophthalmology, Gynecology, Dermatology and Oncology. Each
+department has 4 wards e.g., Surgery Department has Surgical A, Surgical B, Surgical C, and Surgical
+D. There are two special wards for critical patients i.e., Cardiology Care Unit (CCU) and Intensive
+Care Units (ICU). Patients that require monitoring, care and specialized treatment are admitted to
+the above wards through OPD or A&E.
+
+
+
+Page | 1
+The outpatients visiting hospital through OPD and A&E or inpatients admitted to wards can be
+referred to use different diagnostic and treatment services available at the hospital premises
+including Radiology, Pathology, Physiotherapy, Blood Bank, and Operation Theatres.
+
+The system has a service integration interface to the health regulator and Government for patient
+data audit and analysis. The system also provides a service interface to affiliated medical Universities
+for the undergraduate and postgraduate medical research students. The data provided to research
+students is anonymized with restricted access control and audit.
+
+The system should cover the following key functions:
+   1) User Authentication
+   2) Initial Patient Registration
+   3) Ward Admissions
+   4) Diagnostic Lab (Pathology) Registration
+   5) Laboratory Results Integration
+   6) Patient Treatment
+   7) Patient Referrals
+   8) Radiology Lab Registration
+   9) Radiology Lab Results Interface
+
+
+At different entry points, patients are registered by the operational staff. The treatment charts, daily
+temperature, patient intake/output, progress report, referrals are managed by medics including
+doctors, nurses, paramedics, and technical staff.
+
+You are part of a group of 4-5 students hired from the Computer Science departments of the
+universities and assigned to:
+   • Design the system architecture. To implement the DevOps pipelines, you are required to
+       use “Agile” methodology.
+   • Develop, implement, and deploy at least three modules of the system.
+   • You are expected to select an agile methodology, software architecture, change
+       management and automated deployment & operations. The project is undertaken in two
+       phases including Dev Phase and Ops Phase.
+
+
+
+
+Page | 2
+F21AO COURSEWORK: Dev Phase
+
+
+
+
+What do you need to do
+
+The application is developed and deployed in two phases and your group is expected to
+complete the following phases:
+    • Dev Phase - follows on from materials you will be taught in Part 1 of the course, and
+        concentrates on planning, software architecture, software engineering methodology,
+        change management, code management, security, and testing process.
+    • Ops Phase - follows on from materials you will be taught in Part 2 of the course, and
+        focuses on staging, deployment, implementation of containers, virtual machines, and
+        deployment to standard, virtual and cloud environments.
+
+The following table shows when each of these deliverables is due, and how much they are worth:
+
+           Phase           Deliverable       Weight                  Deadline
+
+                       Group Report 1
+  Dev - Phase                                 25%       Friday 28th Feb (Week 7)
+                       and Dev Code
+
+                       Group Report 2
+                       and CI/CD
+  Ops - Phase                                 25%      Wednesday 26th Mar (Week 11)
+                       implementation
+                       and Presentation
+                       Presentation to
+                       demonstrate the
+  DevOps               entire CI/CD           20%      Monday 24th Mar (Week 11)
+                       pipeline and
+                       workflow
+
+
+
+
+Page | 3
+F21AO COURSEWORK: Dev Phase
+
+
+Dev Phase
+The Dev Phase is worth 25% of Module mark available
+Dev phases is designed to assess your understanding and knowledge of software development
+methodology, change management, software architecture, security design and testing, code
+management and version control.
+
+You are required to design a simulation of selected modules of a patient information system for
+a tertiary care hospital. This first stage develops the design, architecture, team and code
+management process, and code control of a total of three modules from authentication
+(mandatory), OPD and A&E registration, hospital admissions, treatment, diagnosis registration,
+operation theatre, and discharge and referral.
+
+Dev Phase Deliverables
+You must provide an appropriate project plan, software engineering methodology, software
+architecture with justification, code management plan, change management process and
+implementation, and a comprehensive plan for testing of the Patient Information System. You
+should complete the report as you go through the different stages e.g., design, architecture,
+methodology, change process etc. Your report should be succinct (no more than 5000 words)
+and you should use appendices for any additional information.
+You must also provide a brief description and steps to explain - how to open and run the code.
+You must submit your code through canvas with a link to Git repository. The system must meet
+the following requirements.
+Requirements (Dev Phase)
+For the Dev phase, your application will provide a complete design architecture and software
+development approach. In addition to the mandatory authentication module, develop two
+modules of the patient information system described above in the project outline. In addition,
+you will write a report specified in the report section. The system modules are described
+below.
+1. All staff including registration clerks, doctors, nurses, paramedics must login to the system
+   to perform different actions specified below. These roles have specified access rights to
+   different sections.
+2. Only the registration clerk can register a patient into the system at different service points
+   in the hospital. At this point only basic personal details and known diseases or complaints
+   are entered in the system.
+3. Doctors, nurses, and paramedics can retrieve patient’s details using a unique patient
+   identifier and populate additional diseases and referral details at OPD, A&E and other
+   service points.
+4. A doctor can refer patients to various services including Radiology, Pathology, Blood Bank,
+   Physiotherapy, Operation Theatre, ICU, CCU and Wards.
+5. Patients can be registered at any of the service points above in point 4. by the registration
+   clerk.
+Page | 4
+F21AO COURSEWORK: Dev Phase
+
+6. The Pathology and Radiology results for patients are automatically imported in the system
+   via an API link from various diagnostic machines e.g., digital X-ray, CT-scan, MRI, PCR etc.
+7. For inpatients admitted to a hospital ward or facility, an on-duty nurse enters record of
+   patients, hourly temperature, blood pressure, and pulse rate. This record is transferred to
+   the system automatically via connected devices.
+8. A nurse also records patients medicine and treatment details including all intake and output
+   information with date and time.
+9. A doctor records diagnosis, patient treatment, prescriptions, and daily progress manually or
+   via audio which is automatically transcribed.
+10. A doctor signs off discharge summary and home treatment plan for an outpatient or
+    inpatient.
+
+Other Requirements
+These are the software engineering requirements for Dev Phase:
+1. Your application should be implemented using NodeJS and MongoDB.
+2. There is no requirement for developing a user interface for the modules. However, your
+   system should accept user input through various API endpoints.
+3. The system should produce output using JSON format through various API endpoints for
+   basic information and reports.
+4. The authentication and access control should be implemented through an API interface.
+5. Using version control is a mandatory requirement. Your group should set up a repository,
+   and a link to this repository should be included in your report.
+6. Integrate the version control software with JIRA or a Project and Change Management
+   Software of your choice. The process from change management to code management
+   should be automated and described in the written report.
+7. Use an agile methodology and provide details for how change management and continuous
+   development is implemented.
+Group Report
+The report will consist of several sections:
+ 1. Names of group members
+ 2. The document structure should consist of table of content, overview, software
+     methodology, system architecture, followed by each and every step of the Dev Phases with
+     relevant details.
+ 3. A link to your repository.
+ 4. An explanation of the change management strategy and implementation.
+ 5. A suitable system architecture, visual representation of the design, and targeted
+     deployment environment with critical analysis and justification.
+ 6. Steps explaining how to deploy your project developed in NodeJS and MongoDB.
+
+Page | 5
+F21AO COURSEWORK: Dev Phase
+
+ 7. Explain, how your chosen tools, software development methodology and version control
+      support change management, continuous development, and continuous testing.
+ 8. Provide a list of all functions and endpoints in your written report.
+
+File Archive
+ In addition to the report submit:
+ 1. A POSTMAN export file with the username/password and tests for all routes.
+ 2. The codebase for this Phase
+
+
+ Try to keep the writing succinct. Your report should be no more than 5000 words.
+
+ Your group report and application for Dev Phase will be marked according to the following
+ criteria:
+
+ Criteria                    Wt    A (70-100%)           B(60-69%)       C(50-59%)        D(40-49%)        E/F (<40%)
+
+ Development           and   30%   Clear well thought    Mostly clear    Some issues,     Significant      No         real
+ Architecture Design               out, well justified   and justified   with       the   issues    with   indication or
+                                   architecture          architecture    architecture     the              understanding
+                                   design. Excellent     design. Good    design    and    architecture     of      system
+                                   visual                visual          visual           design.          architecture
+                                   representation.       representatio   representatio                     design
+                                   Demonstrate           n         and   n. Some flaws
+                                   excellent             description     in      design
+                                   understanding of                      description.
+                                   different
+                                   architecture types
+
+ Functionality               30%   All requirements      Most of the     A number of      Significant      Key
+                                   have been met to a    requirements    requirements     limitations in   requirements
+                                   high standard         are met         are              functionality    are not met.
+                                                                         incomplete                        Very     little
+                                                                                                           achieved
+
+ Change       Management     25%   Effective use of      Most of the     Some issues      Significant      Very    little
+ Implementation                    change                change          with             limitations      evidence of
+                                   management            management      implementati     with             change
+                                   concepts     and      concepts and    on of change     implementati     management
+                                   application           application     management       on of change     implementati
+                                                         are             concepts and     management       on
+                                                         implemented     application      concepts and
+                                                                                          application
+
+ Authentication and Access   5%    Effective use and     Most of the     Some issues      Significant      Key
+ Control                           implementation of     authenticatio   with             limitations      authenticatio
+                                   access control and    n and access    implementati     with             n and access
+                                   authentication        control         on          of   implementati     control
+                                                         requirements    authenticatio    on          of   requirements
+                                                         are met         n and access     authenticatio    are not met.
+                                                                         control          n and access     Very     little
+                                                                         requirements     control          achieved
+                                                                                          requirements
+
+ Version Control             10%   Effective use of      Most of the     Some    issues   Significant      Very    little
+                                   version    control    version         with             limitations      implementati
+
+Page | 6
+F21AO COURSEWORK: Dev Phase
+
+                                  integrated      with   control        implementati    with            on of version
+                                  Agile application      concepts and   on of version   implementati    control and
+                                                         Agile          control         on of version   little evidence
+                                                         application    concepts and    control         of         Agile
+                                                         implemented    Agile           concepts and    implementati
+                                                                        application     Agile           on
+                                                                                        application
+
+
+
+
+Submission
+Declaration of Authorship: Students are required to sign a standard declaration of authorship
+with each submission. This is a mandatory part of the assessment submission.
+All reports and code should be submitted through Canvas using the links provided in the
+Assessment section of the course. Late submissions will be marked according to the university's
+late submissions policy, i.e., a 30% deduction if submitted within 5 working days of the deadline
+and no mark after that. If you have mitigating circumstances, please submit the form available
+at: https://www.hw.ac.uk/students/studies/examinations/mitigating-circumstances.htm
+Note that all submissions will be checked for plagiarism.
+As per University Policy, the feedback and results for this assignment will be available within 15 working
+days.
+
+
+
+
+Page | 7
+F21AO COURSEWORK: Ops Phase
+
+
+Ops Phase
+The Ops Phase is worth 25% of Module mark available
+Ops phase is designed to assess your understanding and practical knowledge of virtualization,
+containerization, continuous integration, continuous testing, continuous delivery, and continuous
+monitoring. In this phase, your group will use the application developed at the Dev Phase to simulate
+implementation of DevOps concepts using appropriate tools for development, change, testing and
+deployment using containers and CI/CD tools.
+
+Operations Requirements
+These are the functional requirements. These requirements cover simulation of design and
+implementation of DevOps operations.
+1. The simulation consists of a software development environment setup using version control
+   and pipelines implementation.
+2. Using application from Dev Phase, configure Docker’s container for your development
+   environment and code.
+3. Design and implement the Continuous Development and Continuous Testing.
+4. Design and implement Continuous Integration, Continuous Delivery Pipelines.
+5. The pipeline should integrate with JIRA or a tool of your choice for Agile implementation.
+6. The pipeline should implement the Security testing strategy.
+7. The pipeline should implement continuous monitoring.
+8. The pipeline automation should automate a full cycle of DevOps operations.
+
+
+Other Requirements
+These are the recommended software tools for implementation of DevOps concepts:
+   1. Your operations should be implemented using Git, Dockers, Jenkins, and Kubernetes.
+   2. Provide relevant export files (e.g., POSTMAN export), links, and credentials as part of your
+      submission.
+
+
+Group Report
+The group report for Ops Phase should include the following:
+1. An explanation of DevOps strategy with critical analysis and implementation plan.
+2. Provide critical analysis and recommendation for using containerization, virtualization, and
+   cloud environments for various systems
+3. An explanation of CI/CD plan with details about the core pipelines and a step-by-step procedure
+   for DevOps implementation.
+4. An explanation of how each step of the pipeline is implemented with justification and technical
+   guidelines
+5. An explanation about continuous testing, security strategy and security implementation in the
+   CI/CD pipelines
+6. A clear diagram of the DevOps diagram.
+7. An explanation and critical analysis of continuous monitoring in DevOps
+
+
+Page | 8
+F21AO COURSEWORK: Ops Phase
+
+File Archive
+ In addition to the report submit:
+ 1. Any relevant code needed for the current Phase
+
+Try to keep the writing concise. Your report should be no longer than 25 pages.
+
+
+Your group report and implementation of Ops Phase will be marked according to the following
+assessment criteria:
+ Criteria                      Wt    A (70-100%)            B(60-69%)         C(50-59%)         D(40-49%)         E/F (<40%)
+
+ DevOps strategy               10%   Clear well thought     Mostly clear      Some issues,      Significant       Impractical or
+                                     out plan and well      and justified     with       the    issues    with    no          real
+                                     justified DevOps       DevOps            DevOps            the DevOps        strategy and
+                                     Strategy      with     Strategy and      strategy and      strategy and      unrealistic
+                                     implementation         plan     with     implementati      implementati      implementati
+                                     steps and visual       implementati      on strategy.      on strategy       on plan
+                                     representation         on steps
+
+ Containerization        and   20%   Clear                  Good              Some issues       Significant       Docker
+ Virtualization                      understanding of       understandin      with Docker       limitations       implementati
+                                     virtualization and     g            of   implementati      Docker            on
+                                     containerization in    virtualization    on          and   implementati      requirement
+                                     DevOps. Effective      and               analysis     of   on          and   not met. Very
+                                     implementation of      containerizati    containers        analysis     of   little or no
+                                     containers       in    on in DevOps.     and               containers        analysis      of
+                                     Dockers.               Implementati      virtualization    and               containers
+                                                            on           of   in the context    virtualization    and
+                                                            containers in     of DevOps.        in the context    virtualization
+                                                            Dockers.                            of DevOps.        in DevOps.
+
+ Continuous Integration &      35%   Effective use of       Most of the       Some issues       Significant       Very    little
+ Continuous        Delivery          CI/CD     concepts.    CI/CD             with              limitations       evidence of
+ Implementation                      Flawless               concepts and      implementati      with              CI/CD
+                                     implementation of      application       on of CI/CD       implementati      implementati
+                                     CI/CD      pipelines   are               concepts and      on of CI/CD       on
+                                     with step-by-step      implemented.      application.      concepts and
+                                     technical              Technical         Issues    with    application
+                                     guidelines             guidelines        Technical
+                                                            included          guidelines
+
+ Continuous Testing and        25%   Clear and well         Generally, a      Some issues       Significant       Poor testing
+ Security Implementation             thought     testing    good testing      with testing      limitations       and security
+                                     and        security    and security      and security      with testing      strategy with
+                                     strategy. Effective    strategy and      strategy and      and security      inadequate or
+                                     implementation of      implementati      implementati      strategy and      no
+                                     continuous testing     on         of     on         of     implementati      implementati
+                                                            continuous        continuous        on          of    on in CI/CD
+                                                            testing    in     testing    in     continuous        pipelines
+                                                            CI/CD             CI/CD             testing     in
+                                                            pipelines         pipelines         CI/CD
+                                                                                                pipelines
+
+ Continuous Monitoring         10%   Clear and well         Generally, a      Some issues       Significant       Little or no
+                                     thought                good              with              limitations       plan       for
+                                     continuous             continuous        continuous        with              continuous
+                                     monitoring plan.       monitoring        monitoring        continuous        monitoring.
+                                     Excellent critical     plan.   Good      plan. The plan                      Poor
+                                     analysis        of     understandin      lacks    some                       understanding
+
+Page | 9
+F21AO COURSEWORK: Ops Phase
+
+                               monitoring           g             of   clarity     and   monitoring        of monitoring
+                               systems       and    monitoring         details           plan.             concepts.
+                               implementation       systems and
+                               strategy      with   implementati
+                               justification        on strategy
+                                                    with
+                                                    justification
+
+
+
+
+Submission
+See instructions for Dev Phase submission.
+
+DevOps Presentation/Demo
+The DevOps Presentation/demo is worth 20% of Module mark available
+DevOps phase is designed to assess the DevOps practical demonstration and implementation of the
+entire pipeline and tool chain used in Dev and Ops phases. The Group will be asked to present their
+DevOps process and implementation in 15 minutes scheduled time.
+This part will also assess the individual contribution to the DevOps implementation. Students who
+are absent will get ABS/0 mark in the presentation/demo part.
+This phase will be marked according to the following assessment criteria:
+
+
+ Criteria                Wt    A (70-100%)          B(60-69%)          C(50-59%)         D(40-49%)         E/F (<40%)
+
+ Dev Phase               25%   Clear                Good               Some issues       Significant       Dev tool chain
+                               understanding and    understandin       with              limitations       key
+                               practical            g of DevOps.       demonstratin      with              implementati
+                               implementation of    Implementati       g                 understand        on
+                               the         entire   on of the Dev      understandin      the         Dev   requirement
+                               toolchain used in    toolchain.         g of Dev.         concepts.         not met. Very
+                               the Dev phase                           Some issues       Partial           little or no
+                                                                       with              implementati      work done.
+                                                                       implementati      on          and
+                                                                       on of the Dev     significant
+                                                                       toolchain.        limitations in
+                                                                                         the core Dev
+                                                                                         phase tools
+
+ Ops                     25%   Clear                Good               Some issues       Significant       Very    little
+                               understanding and    understandin       with              limitations       evidence of
+                               practical            g of DevOps        demonstratin      with              CI/CD
+                               implementation of    pipelines.         g                 understand        implementati
+                               the         entire   Implementati       understandin      the         Ops   on
+                               toolchain used in    on of the          g of DevOps       concepts.
+                               the Ops phase        DevOps             pipelines.        Partial
+                                                    toolchain.         Some issues       implementati
+                                                                       with              on          and
+                                                                       implementati      significant
+                                                                       on of the Ops     limitations in
+                                                                       phases            the core Ops
+                                                                       toolchain.        phase tools
+
+
+
+
+Page | 10
+F21AO COURSEWORK: Ops Phase
+
+ Individual Contribution   50%   Excellent              Generally, a    Some issues     Significant       Poor
+                                 understanding and      good            with            limitations       understanding
+                                 demonstration of       understandin    understandin    with              and           no
+                                 the core DevOps        g         and   g         and   understandin      evidence of
+                                 theoretical      and   demonstratio    demonstratio    g           and   contributing
+                                 practical skills       n of the core   n of the core   demonstratio      to the DevOps
+                                                        DevOps          DevOps          n of the core     implementati
+                                                        theoretical     theory    and   DevOps            on. Little or no
+                                                        and practical   toolchain       theory      and   understanding
+                                                        skills                          toolchain         of the DevOps
+                                                                                                          concepts
+
+
+
+
+Page | 11
+
