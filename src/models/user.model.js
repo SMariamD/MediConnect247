@@ -22,9 +22,15 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['doctor', 'nurse', 'staff', 'admin'],
+    enum: ['doctor', 'nurse', 'clerk', 'admin'],
     required: true
   },
+  isEmailVerified: {
+    type: Boolean,
+    default: false
+  },
+  emailVerificationToken: String,
+  emailVerificationExpires: Date,
   department: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Department',

@@ -26,4 +26,8 @@ router.post('/login', loginValidation, authController.login);
 router.get('/me', auth, authController.getCurrentUser);
 router.post('/logout', auth, authController.logout);
 
+// Email verification routes
+router.get('/verify-email/:token', authController.verifyEmail);
+router.post('/resend-verification', body('email').isEmail().withMessage('Please enter a valid email'), authController.resendVerificationEmail);
+
 module.exports = router;

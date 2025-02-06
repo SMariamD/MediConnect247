@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const { validationResult } = require('express-validator');
 const User = require('../models/user.model');
+const { sendVerificationEmail } = require('../utils/email');
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -29,6 +31,10 @@ exports.register = async (req, res) => {
       });
     }
 
+    // Generate email verification token
+    const emailVerificationToken = crypto.randomBytes(32).toString('hex');
+    const emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
     // Create new user
     const user = new User({
       username,
@@ -37,10 +43,15 @@ exports.register = async (req, res) => {
       role,
       firstName,
       lastName,
-      department
+      department,
+      emailVerificationToken,
+      emailVerificationExpires
     });
 
     await user.save();
+
+    // Send verification email
+    await sendVerificationEmail(email, emailVerificationToken);
 
     // Generate token
     const token = generateToken(user._id);
