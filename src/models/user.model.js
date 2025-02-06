@@ -2,6 +2,10 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
+  // Reset password fields
+  resetPasswordToken: String,
+  resetPasswordExpires: Date,
+  
   username: {
     type: String,
     required: true,
