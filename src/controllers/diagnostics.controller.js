@@ -2,7 +2,6 @@ const Pathology = require('../models/Pathology.model');
 const Radiology = require('../models/Radiology.model');
 const mongoose = require('mongoose');
 
-// Pathology Registration Logic
 exports.registerPathologyTest = async (req, res) => {
   try {
     const { patientId, testName, testDate, results } = req.body;
@@ -13,9 +12,9 @@ exports.registerPathologyTest = async (req, res) => {
 
     const newPathology = new Pathology({
       patientId,
-      testName,  // Corrected from testType to testName
+      testName,
       testDate,
-      results,   // Added results to be passed
+      results,
     });
 
     await newPathology.save();
@@ -42,7 +41,7 @@ exports.registerRadiologyTest = async (req, res) => {
       patientId,
       testType,
       testDate,
-      results, // Optional results, if provided
+      results,
     });
 
     await newRadiology.save();

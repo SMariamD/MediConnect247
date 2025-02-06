@@ -16,7 +16,7 @@ const pathologySchema = new mongoose.Schema({
   },
   results: {
     type: String,
-    required: true // Can be a URL or base64 encoded data
+    required: true
   },
   status: {
     type: String,
