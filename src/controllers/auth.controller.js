@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 const { validationResult } = require('express-validator');
 const User = require('../models/user.model');
 const { sendVerificationEmail } = require('../utils/email');
@@ -139,6 +140,73 @@ exports.logout = async (req, res) => {
     res.status(500).json({
       error: 'Error logging out',
       details: error.message
+    });
+  }
+};
+
+// Change password
+exports.changePassword = async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { currentPassword, newPassword } = req.body;
+    const userId = req.user._id;
+
+    // Get user
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found'
+      });
+    }
+
+    // Verify current password
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      return res.status(401).json({
+        error: 'Current password is incorrect'
+      });
+    }
+
+    // Update password
+    user.password = newPassword;
+    await user.save();
+
+    // Send email notification
+    const emailOptions = {
+      from: process.env.EMAIL_FROM,
+      to: user.email,
+      subject: 'Password Changed - MediConnect 360',
+      html: `
+        <h1>Password Change Notification</h1>
+        <p>Your password has been successfully changed.</p>
+        <p>If you did not make this change, please contact support immediately.</p>
+      `
+    };
+
+    const transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: process.env.EMAIL_PORT,
+      secure: process.env.EMAIL_SECURE === 'true',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    await transporter.sendMail(emailOptions);
+
+    res.json({
+      message: 'Password changed successfully'
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      error: 'Error changing password',
+      details: process.env.NODE_ENV === 'development' ? err.message : undefined
     });
   }
 };
