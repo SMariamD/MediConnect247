@@ -302,6 +302,87 @@ exports.resetPassword = async (req, res) => {
   }
 };
 
+// Verify email
+exports.verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.params;
+
+    // Find user with valid token
+    const user = await User.findOne({
+      emailVerificationToken: token,
+      emailVerificationExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        error: 'Email verification token is invalid or has expired'
+      });
+    }
+
+    // Update user verification status
+    user.isEmailVerified = true;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save();
+
+    res.json({
+      message: 'Email verified successfully'
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      error: 'Error verifying email',
+      details: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
+  }
+};
+
+// Resend verification email
+exports.resendVerificationEmail = async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { email } = req.body;
+
+    // Find user
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        error: 'No account with that email address exists.'
+      });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({
+        error: 'Email is already verified'
+      });
+    }
+
+    // Generate new verification token
+    const emailVerificationToken = crypto.randomBytes(32).toString('hex');
+    user.emailVerificationToken = emailVerificationToken;
+    user.emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    await user.save();
+
+    // Send verification email
+    await sendVerificationEmail(email, emailVerificationToken);
+
+    res.json({
+      message: 'Verification email resent'
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      error: 'Error resending verification email',
+      details: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
+  }
+};
+
 // Change password
 exports.changePassword = async (req, res) => {
   try {
