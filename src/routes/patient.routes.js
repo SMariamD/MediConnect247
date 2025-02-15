@@ -19,12 +19,12 @@ const validatePatient = [
 
 // Routes
 router.post('/', 
-  [auth, authorize(['admin', 'staff']), validatePatient],
+  [auth, authorize(['admin', 'clerk']), validatePatient],
   patientController.createPatient
 );
 
 router.get('/',
-  [auth, authorize(['admin', 'doctor', 'nurse', 'staff'])],
+  [auth, authorize(['admin', 'doctor', 'nurse', 'clerk'])],
   patientController.getAllPatients
 );
 
