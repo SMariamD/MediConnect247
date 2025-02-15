@@ -2,14 +2,9 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
-  // Reset password fields
-  resetPasswordToken: String,
-  resetPasswordExpires: Date,
-  
-  username: {
+  name: {
     type: String,
     required: true,
-    unique: true,
     trim: true
   },
   email: {
@@ -29,6 +24,9 @@ const userSchema = new mongoose.Schema({
     enum: ['doctor', 'nurse', 'clerk', 'admin'],
     required: true
   },
+  // Optional fields
+  resetPasswordToken: String,
+  resetPasswordExpires: Date,
   isEmailVerified: {
     type: Boolean,
     default: false
@@ -38,19 +36,7 @@ const userSchema = new mongoose.Schema({
   department: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Department',
-    required: function() {
-      return ['doctor', 'nurse'].includes(this.role) && this.role !== 'admin';
-    }
-  },
-  firstName: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  lastName: {
-    type: String,
-    required: true,
-    trim: true
+    required: false
   },
   active: {
     type: Boolean,

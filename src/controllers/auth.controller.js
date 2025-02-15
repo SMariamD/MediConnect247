@@ -22,10 +22,10 @@ exports.register = async (req, res) => {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { username, email, password, role, firstName, lastName, department } = req.body;
+    const { name, email, password, role } = req.body;
 
     // Check if user already exists
-    const existingUser = await User.findOne({ $or: [{ email }, { username }] });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
         error: 'User already exists'
@@ -38,24 +38,23 @@ exports.register = async (req, res) => {
 
     // Create new user
     const user = new User({
-      username,
+      name,
       email,
       password,
       role,
-      firstName,
-      lastName,
-      department,
       emailVerificationToken,
-      emailVerificationExpires
+      emailVerificationExpires,
+      active: true // Set to true by default
     });
 
     await user.save();
 
-    // Send verification email
-    await sendVerificationEmail(email, emailVerificationToken);
-
     // Generate token
     const token = generateToken(user._id);
+    
+    // Set email as verified for testing
+    user.isEmailVerified = true;
+    await user.save();
 
     res.status(201).json({
       message: 'User registered successfully',

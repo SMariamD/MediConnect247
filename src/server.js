@@ -10,6 +10,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 // Import routes
 const authRoutes = require('./routes/auth.routes');
+const adminRoutes = require('./routes/admin.routes');
 const departmentRoutes = require('./routes/department.routes');
 const patientRoutes = require('./routes/patient.routes');
 const diagnosticsRoutes = require('./routes/diagnostics.routes');
@@ -37,6 +38,7 @@ mongoose.connect(process.env.MONGODB_URI, {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/patients', patientRoutes);
 app.use('/api/diagnostics', diagnosticsRoutes);
