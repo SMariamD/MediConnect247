@@ -1,24 +1,43 @@
-# MediConnect-360
-MediConnect 360 is an integrated healthcare system serving 2000+ patients daily. It streamlines A&amp;E, OPD, wards, and services like Radiology and Pathology. With secure data sharing for regulators and anonymized research access, it ensures efficient operations, compliant healthcare delivery, and supports innovation in medical research and care.
+# **MediConnect-360**
 
-Key Features
+A Hospital Management System for a tertiary care hospital serving approximately 2000 patients daily.
 
-The system provides the following core functionalities:
+## **Project Overview**
 
-User Authentication – Ensuring secure access control.
+MediConnect-360 is designed to manage hospital operations efficiently. The system includes user authentication, patient registration, ward admissions, diagnostic lab registrations, and treatment tracking. It integrates with health regulatory bodies, government systems, and medical universities for research and audits.
 
-Initial Patient Registration – Basic details entry by the registration clerk.
+## **Key Features**
 
-Ward Admissions – Handling patient transfers to different hospital wards.
+✅ **User Authentication** – Role-based access control for clerks, doctors, nurses, and paramedics.  
+✅ **Patient Registration** – Only clerks can register patients at different service points.  
+✅ **Ward Admissions** – Inpatients' vitals are automatically transferred from connected devices.  
+✅ **Diagnostics Integration** – Automatic import of pathology and radiology results via API from diagnostic machines.
+✅ **Patient Treatment & Referrals** – Doctors can record diagnoses, prescribe medicines, and refer patients to different hospital services.
 
-Diagnostic Lab Registration (Pathology) – Registration and integration of lab results.
+## **Installation & Setup**
 
-Laboratory Results Integration – Automated import of pathology results.
+### **1. Clone the Repository**
 
-Patient Treatment Management – Recording and tracking treatments administered.
-
-Patient Referrals – Referring patients to specialized hospital services.
-
-Radiology Lab Registration – Managing radiology tests and patient records.
-
-Radiology Lab Results Interface – Automatic retrieval and integration of radiology results.
+```sh
+git clone https://github.com/your-repo-url.git
+cd MediConnect-360/backend
+```
+### **2. Install Dependencies**
+Run the following command inside the backend/ folder:
+```sh
+npm install
+```
+### **3.Set Up Environment Variables**
+Create a .env file inside the backend/ folder and configure necessary variables like:
+```sh
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/mediconnect
+JWT_SECRET=your_secret_key
+```
+### **4.Run the Server**
+Navigate to the src folder and start the server:
+```sh
+cd src
+node server.js
+```
+The backend server should now be running at http://localhost:5000
