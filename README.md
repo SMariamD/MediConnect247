@@ -55,3 +55,12 @@ node server.js
 ```
 
 The backend server should now be running at http://localhost:5000
+
+You can also find API documentation for the MediConnect360 Backend system at:
+```sh
+http://localhost:5000/swagger.json
+```
+and
+```sh
+http://localhost:5000/api-docs/
+```
