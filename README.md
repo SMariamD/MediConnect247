@@ -9,9 +9,13 @@ MediConnect-360 is designed to manage hospital operations efficiently. The syste
 ## **Key Features**
 
 ✅ **User Authentication** – Role-based access control for clerks, doctors, nurses, and paramedics.
+
 ✅ **Patient Registration** – Only clerks can register patients at different service points.
+
 ✅ **Ward Admissions** – Inpatients' vitals are automatically transferred from connected devices.
+
 ✅ **Diagnostics Integration** – Automatic import of pathology and radiology results via API from diagnostic services.
+
 ✅ **Patient Treatment & Referrals** – Doctors can record diagnoses, prescribe medicines, and refer patients to different hospital services.
 
 ## **Installation & Setup**
