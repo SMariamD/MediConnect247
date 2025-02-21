@@ -1,143 +1,1321 @@
 {
+  "openapi": "3.0.0",
   "info": {
-    "_postman_id": "unique-id",
-    "name": "MediConnect360",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "title": "MedicoPlus Backend API",
+    "version": "1.0.0",
+    "description": "API documentation for the MedicoPlus Backend system."
   },
-  "item": [
+  "servers": [
     {
-      "name": "Authentication",
-      "item": [
-        {
-          "name": "Register User",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"username\": \"admin\",\n    \"email\": \"admin@hospital.com\",\n    \"password\": \"password123\",\n    \"role\": \"admin\",\n    \"firstName\": \"Admin\",\n    \"lastName\": \"User\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "register"]
-            }
-          }
-        },
-        {
-          "name": "Login User",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"email\": \"admin@hospital.com\",\n    \"password\": \"password123\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "login"]
-            }
-          }
-        },
-        {
-          "name": "Get Current User",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "me"]
-            }
-          }
-        },
-        {
-          "name": "Logout User",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/logout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "logout"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Departments",
-      "item": [
-        {
-          "name": "Create Department",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"name\": \"Medicine\",\n    \"description\": \"Department of Medicine\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/departments",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "departments"]
-            }
-          }
-        },
-        {
-          "name": "Get All Departments",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/departments",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "departments"]
-            }
-          }
-        }
-      ]
+      "url": "http://localhost:5000/api"
     }
   ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3001"
+  "paths": {
+    "/api/admissions/admit": {
+      "post": {
+        "summary": "Admit a patient to a ward",
+        "description": "This route is accessible only by the Clerk role to admit a patient to a specific ward.",
+        "tags": [
+          "Admission"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientID": {
+                    "type": "string",
+                    "description": "The ID of the patient being admitted",
+                    "example": "60d8f6a5b2b0a1f6346e1234"
+                  },
+                  "ward": {
+                    "type": "string",
+                    "description": "The ward where the patient will be admitted",
+                    "example": "General Medicine"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Patient admitted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Patient admitted successfully"
+                    },
+                    "admission": {
+                      "$ref": "#/components/schemas/Admission"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Patient not found or invalid patient ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Patient not found. Please register the patient first."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Error admitting patient"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admissions/{id}": {
+      "get": {
+        "summary": "Get admission details by ID",
+        "description": "This route is accessible by Nurse and Admin roles to get admission details.",
+        "tags": [
+          "Admission"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the admission to fetch",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "60d8f6a5b2b0a1f6346e5678"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Admission details fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Admission details fetched successfully"
+                    },
+                    "admission": {
+                      "$ref": "#/components/schemas/Admission"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Admission not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Admission not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Error fetching admission details"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diagnostic-results/import-results": {
+      "post": {
+        "summary": "Import diagnostic results for a patient",
+        "description": "Allows Doctor or Admin to import diagnostic results for a patient after a lab test is registered.",
+        "tags": [
+          "Diagnostic Results"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientID": {
+                    "type": "string"
+                  },
+                  "testName": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Diagnostic result imported successfully"
+          },
+          "400": {
+            "description": "Lab test not registered for this patient"
+          },
+          "404": {
+            "description": "Patient not found"
+          },
+          "500": {
+            "description": "Error importing diagnostic result"
+          }
+        }
+      }
+    },
+    "/api/diagnostic-results/{patientID}": {
+      "get": {
+        "summary": "Get diagnostic results for a patient",
+        "description": "Fetch all diagnostic results for a specific patient.",
+        "tags": [
+          "Diagnostic Results"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patientID",
+            "required": true,
+            "description": "The ID of the patient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Diagnostic results fetched successfully"
+          },
+          "404": {
+            "description": "No diagnostic results found for this patient"
+          },
+          "500": {
+            "description": "Error fetching diagnostic results"
+          }
+        }
+      }
+    },
+    "/api/discharge-summary/discharge-summary": {
+      "post": {
+        "summary": "Generate discharge summary for a patient",
+        "description": "Allows a Doctor to generate a discharge summary for a patient, including diagnosis, treatment, and diagnostic results.",
+        "tags": [
+          "Discharge Summary"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientID": {
+                    "type": "string"
+                  },
+                  "doctorID": {
+                    "type": "string"
+                  },
+                  "diagnosis": {
+                    "type": "string"
+                  },
+                  "treatmentGiven": {
+                    "type": "string"
+                  },
+                  "followUpInstructions": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Discharge summary generated successfully"
+          },
+          "404": {
+            "description": "Patient or Doctor not found, or Doctor not authorized"
+          },
+          "500": {
+            "description": "Error generating discharge summary"
+          }
+        }
+      }
+    },
+    "/api/lab-registration/add": {
+      "post": {
+        "summary": "Add a lab registration for a patient",
+        "description": "This endpoint is used by a Doctor or Admin to register a lab test for a patient.",
+        "tags": [
+          "Lab Registration"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientID": {
+                    "type": "string"
+                  },
+                  "referralID": {
+                    "type": "string"
+                  },
+                  "testType": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "Pending",
+                      "Completed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lab registration added successfully"
+          },
+          "400": {
+            "description": "Error registering lab test"
+          },
+          "404": {
+            "description": "Patient or referral not found"
+          }
+        }
+      }
+    },
+    "/api/lab-registration/{patientID}": {
+      "get": {
+        "summary": "Get lab registrations for a specific patient",
+        "description": "This endpoint fetches all the lab registrations for a patient, including their results.",
+        "tags": [
+          "Lab Registration"
+        ],
+        "parameters": [
+          {
+            "name": "patientID",
+            "in": "path",
+            "description": "ID of the patient",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lab registrations fetched successfully"
+          },
+          "404": {
+            "description": "No lab registrations found for this patient"
+          }
+        }
+      }
+    },
+    "/api/lab-registration/import-results": {
+      "post": {
+        "summary": "Import diagnostic results for a lab registration",
+        "description": "This endpoint is used by a Doctor or Admin to import diagnostic results for a lab test.",
+        "tags": [
+          "Lab Registration"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "labRegistrationID": {
+                    "type": "string"
+                  },
+                  "diagnosticResults": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Diagnostic results imported successfully"
+          },
+          "404": {
+            "description": "Lab registration not found"
+          },
+          "500": {
+            "description": "Error importing diagnostic results"
+          }
+        }
+      }
+    },
+    "/patients/register": {
+      "post": {
+        "summary": "Register a new patient",
+        "description": "Only accessible by 'Clerk' role",
+        "tags": [
+          "Patient"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "age": {
+                    "type": "integer"
+                  },
+                  "contact": {
+                    "type": "string"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "Male",
+                      "Female",
+                      "Other"
+                    ]
+                  },
+                  "healthComplaints": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Patient registered successfully"
+          },
+          "403": {
+            "description": "Forbidden access, only 'Clerk' role is allowed"
+          }
+        }
+      }
+    },
+    "/patients/{id}/details": {
+      "get": {
+        "summary": "Fetch patient details by ID",
+        "description": "Accessible by Doctor, Nurse, or Paramedic roles",
+        "tags": [
+          "Patient"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The patient's unique ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Patient details fetched successfully"
+          },
+          "403": {
+            "description": "Forbidden access, only authorized roles can view patient details"
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      }
+    },
+    "/patients/{id}/update": {
+      "put": {
+        "summary": "Update patient details",
+        "description": "Update additional diseases and referral details. Accessible by Doctor, Nurse, or Paramedic roles",
+        "tags": [
+          "Patient"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The patient's unique ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "additionalDiseases": {
+                    "type": "string"
+                  },
+                  "referralDetails": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Patient details updated successfully"
+          },
+          "403": {
+            "description": "Forbidden access, only authorized roles can update patient details"
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      }
+    },
+    "/patients/all": {
+      "get": {
+        "summary": "List all patients",
+        "description": "Only accessible by Clerk or Admin roles",
+        "tags": [
+          "Patient"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Optional date to filter patients by registration date"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of patients"
+          },
+          "403": {
+            "description": "Forbidden access, only 'Clerk' or 'Admin' roles can list all patients"
+          }
+        }
+      }
+    },
+    "/referrals/create-referral": {
+      "post": {
+        "summary": "Create a new referral for a patient",
+        "description": "Only accessible by Doctors",
+        "tags": [
+          "Referral"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientID": {
+                    "type": "string"
+                  },
+                  "services": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "referredFrom": {
+                    "type": "string",
+                    "enum": [
+                      "OPD",
+                      "A&E",
+                      "Ward"
+                    ]
+                  },
+                  "referredTo": {
+                    "type": "string",
+                    "enum": [
+                      "Radiology",
+                      "Pathology",
+                      "Physiotherapy",
+                      "Blood Bank",
+                      "Operation Theatres"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Referral created successfully"
+          },
+          "400": {
+            "description": "Missing required fields or invalid service IDs"
+          },
+          "404": {
+            "description": "Patient not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/referrals/{id}/details": {
+      "get": {
+        "summary": "View details of a specific referral",
+        "description": "Accessible by Doctors and Nurses",
+        "tags": [
+          "Referral"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Referral ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Referral details fetched successfully"
+          },
+          "404": {
+            "description": "Referral not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/referrals/{id}/status": {
+      "put": {
+        "summary": "Update the status of a referral",
+        "description": "Accessible by Doctors and Nurses",
+        "tags": [
+          "Referral"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Referral ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "Pending",
+                      "In Progress",
+                      "Completed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Referral status updated successfully"
+          },
+          "400": {
+            "description": "Invalid status value"
+          },
+          "404": {
+            "description": "Referral not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/referrals/patient/{patientID}": {
+      "get": {
+        "summary": "List all referrals for a specific patient",
+        "description": "Accessible by Doctors and Nurses",
+        "tags": [
+          "Referral"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patientID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Patient ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of referrals for the patient"
+          },
+          "404": {
+            "description": "No referrals found for this patient"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/roles/assign-role": {
+      "put": {
+        "summary": "Assign a role to a user",
+        "description": "Only accessible by Admin to assign a role to a user",
+        "tags": [
+          "Role"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "Admin",
+                      "Doctor",
+                      "Nurse",
+                      "Clerk",
+                      "Paramedic"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role assigned successfully"
+          },
+          "400": {
+            "description": "Invalid role or missing fields"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/roles/remove-role": {
+      "put": {
+        "summary": "Remove a role from a user",
+        "description": "Only accessible by Admin to remove a user's role (reset to Clerk)",
+        "tags": [
+          "Role"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role removed and reset to 'Clerk'"
+          },
+          "403": {
+            "description": "Cannot remove Admin role"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/roles/users": {
+      "get": {
+        "summary": "Get all users and their roles",
+        "description": "Only accessible by Admin to view all users and their roles",
+        "tags": [
+          "Role"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of users and their roles"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/roles/roles": {
+      "get": {
+        "summary": "Get all available roles",
+        "description": "Only accessible by Admin to view all available roles",
+        "tags": [
+          "Role"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of all available roles"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/services": {
+      "get": {
+        "summary": "Get all services",
+        "description": "Fetch all services (available to all authenticated users)",
+        "tags": [
+          "Service"
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of services"
+          },
+          "404": {
+            "description": "No services found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/services/{department}": {
+      "get": {
+        "summary": "Get services by department",
+        "description": "Fetch services for a specific department",
+        "tags": [
+          "Service"
+        ],
+        "parameters": [
+          {
+            "name": "department",
+            "in": "path",
+            "required": true,
+            "description": "Department name to filter services",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Medicine",
+                "Surgery",
+                "Orthopedics",
+                "Pediatrics",
+                "ENT",
+                "Ophthalmology",
+                "Gynecology",
+                "Dermatology",
+                "Oncology",
+                "CCU",
+                "ICU",
+                "Radiology",
+                "Pathology",
+                "Physiotherapy",
+                "Blood Bank",
+                "Operation Theatres"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of services in the specified department"
+          },
+          "404": {
+            "description": "No services found for this department"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/services/add": {
+      "post": {
+        "summary": "Add a new service",
+        "description": "Only Admin or Doctor can add a new service",
+        "tags": [
+          "Service"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "department": {
+                    "type": "string",
+                    "enum": [
+                      "Medicine",
+                      "Surgery",
+                      "Orthopedics",
+                      "Pediatrics",
+                      "ENT",
+                      "Ophthalmology",
+                      "Gynecology",
+                      "Dermatology",
+                      "Oncology",
+                      "CCU",
+                      "ICU",
+                      "Radiology",
+                      "Pathology",
+                      "Physiotherapy",
+                      "Blood Bank",
+                      "Operation Theatres"
+                    ]
+                  },
+                  "serviceName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Service added successfully"
+          },
+          "400": {
+            "description": "Missing or invalid fields"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/treatment/record-treatment": {
+      "post": {
+        "summary": "Record a new treatment for a patient",
+        "description": "Only Doctor or Nurse can record a treatment for a patient.",
+        "tags": [
+          "Treatment"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientID": {
+                    "type": "string",
+                    "description": "Patient ID for the treatment"
+                  },
+                  "doctorID": {
+                    "type": "string",
+                    "description": "Doctor ID who is recording the treatment"
+                  },
+                  "diagnosis": {
+                    "type": "string",
+                    "description": "The diagnosis made by the doctor"
+                  },
+                  "treatmentPlan": {
+                    "type": "string",
+                    "description": "The treatment plan prescribed for the patient"
+                  },
+                  "progressNotes": {
+                    "type": "string",
+                    "description": "Additional notes on the progress of the patient’s treatment"
+                  },
+                  "vitalSigns": {
+                    "type": "object",
+                    "properties": {
+                      "temperature": {
+                        "type": "number"
+                      },
+                      "bloodPressure": {
+                        "type": "string"
+                      },
+                      "pulseRate": {
+                        "type": "number"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  "medications": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "medicationName": {
+                          "type": "string"
+                        },
+                        "dosage": {
+                          "type": "string"
+                        },
+                        "frequency": {
+                          "type": "string"
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "endDate": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Treatment recorded successfully"
+          },
+          "400": {
+            "description": "Invalid input or missing fields"
+          },
+          "404": {
+            "description": "Doctor or Patient not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/treatment/{patient_id}/history": {
+      "get": {
+        "summary": "Get treatment history of a patient",
+        "description": "Fetch all treatments for a specific patient by their ID.",
+        "tags": [
+          "Treatment"
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "description": "The ID of the patient whose treatment history is to be fetched",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of treatments for the patient"
+          },
+          "404": {
+            "description": "No treatment history found or patient not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/users/login": {
+      "post": {
+        "summary": "Login a user",
+        "description": "User login with email and password to get a JWT token.",
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful, returns JWT token and user role"
+          },
+          "400": {
+            "description": "Invalid email or password"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/users/register": {
+      "post": {
+        "summary": "Register a new user",
+        "description": "Only Admins can register new users. Role-based restrictions are applied.",
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "Admin",
+                      "Clerk",
+                      "Doctor",
+                      "Nurse",
+                      "Paramedic"
+                    ]
+                  },
+                  "department": {
+                    "type": "string",
+                    "enum": [
+                      "Medicine",
+                      "Surgery",
+                      "Orthopedics",
+                      "Pediatrics",
+                      "ENT",
+                      "Ophthalmology",
+                      "Gynecology",
+                      "Dermatology",
+                      "Oncology",
+                      "CCU",
+                      "ICU"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered successfully, returns user data and JWT token"
+          },
+          "400": {
+            "description": "Invalid or missing fields"
+          },
+          "403": {
+            "description": "Only Admin can register restricted roles"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/users/profile": {
+      "get": {
+        "summary": "Get user profile",
+        "description": "Get profile data for the authenticated user.",
+        "tags": [
+          "User"
+        ],
+        "responses": {
+          "200": {
+            "description": "User profile data retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized, user must be authenticated"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/users/admin": {
+      "get": {
+        "summary": "Admin access to view all profiles",
+        "description": "Only Admins can access this route to see all user profiles.",
+        "tags": [
+          "User"
+        ],
+        "responses": {
+          "200": {
+            "description": "Admin access granted"
+          },
+          "401": {
+            "description": "Unauthorized, user must be authenticated as Admin"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
     }
-  ]
+  },
+  "components": {
+    "schemas": {
+      "Admission": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "description": "The unique ID of the admission record"
+          },
+          "patientID": {
+            "type": "string",
+            "description": "The ID of the patient",
+            "example": "60d8f6a5b2b0a1f6346e1234"
+          },
+          "ward": {
+            "type": "string",
+            "description": "The ward to which the patient was admitted",
+            "example": "General Medicine"
+          },
+          "admissionDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time when the patient was admitted",
+            "example": "2025-02-19T14:00:00Z"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the admission",
+            "enum": [
+              "Admitted",
+              "Pending"
+            ],
+            "example": "Admitted"
+          }
+        }
+      }
+    }
+  },
+  "tags": []
 }
