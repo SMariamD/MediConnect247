@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "MedicoPlus Backend API",
+    "title": "MediConnect360 Backend API",
     "version": "1.0.0",
-    "description": "API documentation for the MedicoPlus Backend system."
+    "description": "API documentation for the MediConnect360 Backend system."
   },
   "servers": [
     {
