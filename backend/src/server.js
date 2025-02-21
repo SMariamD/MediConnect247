@@ -73,6 +73,10 @@ app.use('/api/treatment', treatmentRoutes);
 app.use('/api', dischargeSummaryRoutes);
 app.use('/api/services', servicesRoutes);
 
+app.get('/swagger.json', (req, res) => {
+  res.json(swaggerDocs);
+});
+
 // Basic test route
 app.get("/", (req, res) => {
   res.send("Welcome to MediConnect360 Backend");
