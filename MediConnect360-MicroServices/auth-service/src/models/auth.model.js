@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema({
   role: {
     type: String,
     required: true,
-    enum: ["Admin", "User"], // example roles
+    enum: ["Admin", "User","Doctor","Nurse","Paramedic"], // example roles
   },
 });
 
