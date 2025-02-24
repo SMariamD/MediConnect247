@@ -24,7 +24,7 @@ app.use("/api/users", userRoutes);
 
 // Basic test route
 app.get("/", (req, res) => {
-  res.send("Welcome to MedicoPlus Backend");
+  res.send("Welcome to MediConnect360 Backend");
 });
 
 
