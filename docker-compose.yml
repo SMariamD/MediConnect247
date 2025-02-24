@@ -1,11 +1,110 @@
 services:
-  app:
-    build: .
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./MediConnect360-MicroServices/api-gateway
+      dockerfile: Dockerfile
     ports:
       - "3000:3000"
-    environment:
-      - NODE_ENV=development
+    env_file: .env
+    depends_on:
+      - auth-service
+      - user-service
+      - patient-service
+      - referral-service
+      - role-service
+    networks:
+      - mediconnect-network
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./MediConnect360-MicroServices/auth-service
+      dockerfile: Dockerfile
+    env_file: .env
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - mediconnect-network
+
+  # User Service
+  user-service:
+    build:
+      context: ./MediConnect360-MicroServices/user-service
+      dockerfile: Dockerfile
+    env_file: .env
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - mediconnect-network
+
+  # Patient Service
+  patient-service:
+    build:
+      context: ./MediConnect360-MicroServices/patient-service
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    env_file: .env
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - mediconnect-network
+
+  # Referral Service
+  referral-service:
+    build:
+      context: ./MediConnect360-MicroServices/referral-service
+      dockerfile: Dockerfile
+    ports:
+      - "3003:3003"
+    env_file: .env
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - mediconnect-network
+
+  # Role Service
+  role-service:
+    build:
+      context: ./MediConnect360-MicroServices/role-service
+      dockerfile: Dockerfile
+    env_file: .env
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - mediconnect-network
+
+  # MongoDB
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
     volumes:
-      - .:/usr/src/app
-      - /usr/src/app/node_modules
-    restart: unless-stopped
+      - mongodb_data:/data/db
+    networks:
+      - mediconnect-network
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"   # AMQP protocol port
+      - "15672:15672" # Management UI port
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - mediconnect-network
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
+
+networks:
+  mediconnect-network:
+    driver: bridge
