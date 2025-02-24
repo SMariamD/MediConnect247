@@ -8,7 +8,7 @@ router.get("/", getAllRoles);
 
 // Admin-only routes
 router.post("/create-role", authenticateUser, authorizeRole("Admin"), createRole);
-router.put("/", authenticateUser, authorizeRole("Admin"), updateRole);
+router.put("/update-role", authenticateUser, authorizeRole("Admin"), updateRole);
 router.delete("/:name", authenticateUser, authorizeRole("Admin"), deleteRole);
 
 module.exports = router;
