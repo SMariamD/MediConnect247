@@ -7,7 +7,7 @@ const { authenticateUser, authorizeRole } = require("../middleware/auth");
 router.get("/", getAllRoles);
 
 // Admin-only routes
-router.post("/", authenticateUser, authorizeRole("Admin"), createRole);
+router.post("/create-role", authenticateUser, authorizeRole("Admin"), createRole);
 router.put("/", authenticateUser, authorizeRole("Admin"), updateRole);
 router.delete("/:name", authenticateUser, authorizeRole("Admin"), deleteRole);
 
