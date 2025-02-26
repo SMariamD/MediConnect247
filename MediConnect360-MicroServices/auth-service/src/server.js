@@ -1,6 +1,6 @@
 const express = require('express');
-const dotenv = require("dotenv");
-const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+const connectDB = require('../../shared/database/db.config'); // Import the shared DB config
 const userRoutes = require('./routes/auth.routes');
 
 dotenv.config(); // Initialize dotenv to load environment variables
@@ -8,28 +8,18 @@ dotenv.config(); // Initialize dotenv to load environment variables
 const app = express();
 app.use(express.json());
 
-mongoose
-  .connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
-  .then(() => {
-    console.log("MongoDB Connected");
-  })
-  .catch((err) => {
-    console.error("MongoDB Connection Error:", err);
-  });
+// Connect to MongoDB
+connectDB();
 
-app.use("/api/users", userRoutes);
+// Routes
+app.use('/api/auth', userRoutes);
 
 // Basic test route
-app.get("/", (req, res) => {
-  res.send("Welcome to MediConnect360 Backend");
+app.get('/', (req, res) => {
+  res.send('Welcome to the Auth Service');
 });
 
-
-// Server setup
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Auth Service running on port ${PORT}`);
 });

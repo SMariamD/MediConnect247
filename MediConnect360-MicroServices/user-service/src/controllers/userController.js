@@ -1,11 +1,16 @@
 const User = require('../models/user.model');
 const bcrypt = require('bcrypt');
 
-// Register a new user
+// Register a new user (Admin can register other users)
 exports.registerUser = async (req, res) => {
     const { name, email, password, role } = req.body;
 
     try {
+        // Only Admin can register users
+        if (req.user.role !== 'Admin') {
+            return res.status(403).json({ message: 'Permission denied: Only Admin can register users' });
+        }
+
         const existingUser = await User.findOne({ email });
         if (existingUser) {
             return res.status(400).json({ message: 'Email already exists' });

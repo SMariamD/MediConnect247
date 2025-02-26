@@ -1,27 +1,31 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
+const User = require("../models/user.model");
 
-exports.authenticate = (req, res, next) => {
-    const token = req.headers.authorization?.split(' ')[1]; // Get the token from the Authorization header
+const authenticate = async (req, res, next) => {
+  const token = req.header("Authorization")?.replace("Bearer ", "");
 
-    if (!token) {
-        return res.status(401).json({ message: 'No token provided' });
-    }
+  if (!token) {
+    return res.status(401).json({ message: "Access Denied. No token provided." });
+  }
 
-    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-        if (err) {
-            return res.status(401).json({ message: 'Failed to authenticate token' });
-        }
-
-        req.user = decoded; // Attach the decoded user information to req.user
-        next(); // Proceed to the next middleware
-    });
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await User.findById(decoded.userId).select("-password");
+    if (!req.user) return res.status(404).json({ message: "User not found" });
+    next();
+  } catch (error) {
+    res.status(401).json({ message: "Invalid token. Authentication failed." });
+  }
 };
 
-// Existing isAdmin middleware
-exports.isAdmin = (req, res, next) => {
-    if (req.user && req.user.role === 'Admin') {
-        next();
-    } else {
-        res.status(403).json({ message: 'Access denied' });
+// Middleware to restrict access based on roles
+const authorizeRole = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user?.role || !roles.includes(req.user.role)) {
+      return res.status(403).json({ message: "Access Forbidden: Insufficient permissions" });
     }
+    next();
+  };
 };
+
+module.exports = { authenticate, authorizeRole };
