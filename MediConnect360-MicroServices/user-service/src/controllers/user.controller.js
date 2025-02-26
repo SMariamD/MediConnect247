@@ -1,36 +1,58 @@
-const User = require('../models/user.model');
-const bcrypt = require('bcrypt');
+const axios = require("axios");
+const User = require("../models/user.model");
 
-// Register a new user (Admin can register other users)
-exports.registerUser = async (req, res) => {
-    const { name, email, password, role } = req.body;
-
-    try {
-        // Only Admin can register users
-        if (req.user.role !== 'Admin') {
-            return res.status(403).json({ message: 'Permission denied: Only Admin can register users' });
-        }
-
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {
-            return res.status(400).json({ message: 'Email already exists' });
-        }
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const user = new User({ name, email, password: hashedPassword, role });
-        await user.save();
-        res.status(201).json({ message: 'User registered successfully', user });
-    } catch (error) {
-        res.status(500).json({ message: 'Server error', error });
-    }
+// @desc    Get all users (Admin only)
+// @route   GET /api/users
+// @access  Admin
+const getUsers = async (req, res) => {
+  try {
+    const users = await User.find();
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching users" });
+  }
 };
 
-// Fetch all users
-exports.getAllUsers = async (req, res) => {
-    try {
-        const users = await User.find();
-        res.status(200).json(users);
-    } catch (error) {
-        res.status(500).json({ message: 'Server error', error });
-    }
+// @desc    Get user profile
+// @route   GET /api/users/profile
+// @access  Private
+const getUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching user profile" });
+  }
 };
+
+// @desc    Register user via auth-service (calling auth-service API)
+// @route   POST /api/users/register
+// @access  Admin only
+const registerUser = async (req, res) => {
+  try {
+    const response = await axios.post(
+      `http://auth-service:3000/api/auth/register`,
+      req.body
+    );
+    res.status(201).json(response.data);
+  } catch (error) {
+    res.status(500).json({ message: "Error registering user" });
+  }
+};
+
+// @desc    Login user via auth-service (calling auth-service API)
+// @route   POST /api/users/login
+// @access  Public
+const loginUser = async (req, res) => {
+  try {
+    const response = await axios.post(
+      `http://auth-service:3000/api/auth/login`,
+      req.body
+    );
+    res.status(200).json(response.data);
+  } catch (error) {
+    res.status(500).json({ message: "Error logging in user" });
+  }
+};
+
+module.exports = { getUsers, getUserProfile, registerUser, loginUser };

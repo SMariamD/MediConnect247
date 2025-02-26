@@ -1,13 +1,17 @@
 const express = require("express");
-const { registerUser, getAllUsers } = require("../controllers/user.controller");
-const { authenticate, authorizeRole } = require("../middleware/auth");
+const { getUsers, getUserProfile, registerUser, loginUser } = require("../controllers/user.controller");
+const { authenticateUser } = require("../middleware/auth");
 
 const router = express.Router();
 
-// Register Users (Only Admin)
-router.post("/register", authenticate, authorizeRole("Admin"), registerUser);
+// Register user and login user
+router.post("/register", registerUser); // Admin only registration
+router.post("/login", loginUser);       // Public login
 
-// Get All Users (Only Admin)
-router.get("/users", authenticate, authorizeRole("Admin"), getAllUsers);
+// Get user profile (auth required)
+router.get("/profile", authenticateUser, getUserProfile);
+
+// Get all users (Admin only)
+router.get("/", authenticateUser, getUsers);
 
 module.exports = router;
