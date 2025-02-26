@@ -27,12 +27,22 @@ const getUserProfile = async (req, res) => {
 
 // @desc    Register user via auth-service (calling auth-service API)
 // @route   POST /api/users/register
-// @access  Admin only
+// @access  Admin only (Admin can register others without department)
 const registerUser = async (req, res) => {
+  const { role, email, password, name, department } = req.body;
+
+  // If user is not an Admin, department is required
+  if (role !== 'Admin' && !department) {
+    return res.status(400).json({ message: "Department is required for non-admin users" });
+  }
+
+  // Admin can skip the department field
+  const userData = { role, email, password, name, department: role === 'Admin' ? '' : department };
+
   try {
     const response = await axios.post(
-      `http://auth-service:3000/api/auth/register`,
-      req.body
+      `http://auth-service:3001/api/auth/register`, // Update the port to match your auth service port
+      userData
     );
     res.status(201).json(response.data);
   } catch (error) {
@@ -46,7 +56,7 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const response = await axios.post(
-      `http://auth-service:3000/api/auth/login`,
+      `http://auth-service:3001/api/auth/login`, // Update the port to match your auth service port
       req.body
     );
     res.status(200).json(response.data);

@@ -1,12 +1,8 @@
-// db.config.js
 const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
-    // Use the MongoDB URI from environment variables
-    const dbURI = process.env.MONGODB_URI;
-
-    // Connect to the MongoDB database
+    const dbURI = process.env.MONGODB_URI; // MongoDB URI from environment variable
     await mongoose.connect(dbURI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,

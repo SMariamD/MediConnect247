@@ -20,4 +20,12 @@ const authenticateUser = async (req, res, next) => {
   }
 };
 
-module.exports = { authenticateUser };
+// Middleware to check if user is Admin
+const authenticateAdmin = (req, res, next) => {
+  if (req.user.role !== "Admin") {
+    return res.status(403).json({ message: "Access Denied. Admin privileges required." });
+  }
+  next();
+};
+
+module.exports = { authenticateUser, authenticateAdmin };

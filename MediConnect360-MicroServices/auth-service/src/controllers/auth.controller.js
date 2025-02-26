@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
-const User = require("../../../user-service/src/models/user.model");
+const axios = require("axios");
 
 // @desc    Login user
 // @route   POST /api/auth/login
@@ -9,8 +9,10 @@ const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    // Check if user exists
-    const user = await User.findOne({ email });
+    // Call user service to check if user exists by making an API request
+    const userResponse = await axios.get(`http://localhost:3002/api/user/${email}`);
+    const user = userResponse.data;
+
     if (!user) {
       return res.status(400).json({ message: "Invalid email or password" });
     }
@@ -47,7 +49,7 @@ const registerUser = async (req, res) => {
 
   try {
     // Check if user already exists
-    let user = await User.findOne({ email });
+    let user = await axios.get(`http://localhost:3002/api/user/${email}`); // Check via user-service
     if (user) {
       return res.status(400).json({ message: "User already exists" });
     }
@@ -57,16 +59,16 @@ const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Create new user
-    user = new User({
+    user = {
       name,
       email,
       password: hashedPassword,
       role,
       department,
-    });
+    };
 
-    // Save user to database
-    await user.save();
+    // Save user to database via user-service (this is just an example)
+    await axios.post("http://localhost:3002/api/user", user);
 
     // Create JWT payload
     const payload = {
