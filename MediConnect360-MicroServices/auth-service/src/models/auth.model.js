@@ -2,20 +2,9 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-  },
-  password: {
-    type: String,
-    required: true,
-  },
-  role: {
-    type: String,
-    required: true,
-    enum: ["Admin", "User","Doctor","Nurse","Paramedic"], // example roles
-  },
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  role: { type: String, required: true, enum: ["Admin", "Doctor", "Nurse", "Clerk", "Paramedic"] },
 });
 
 // Hash the password before saving the user
@@ -31,5 +20,4 @@ userSchema.methods.comparePassword = function (password) {
 };
 
 const User = mongoose.model("User", userSchema);
-
 module.exports = User;

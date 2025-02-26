@@ -1,17 +1,30 @@
 const express = require('express');
 const dotenv = require('dotenv');
-const connectDB = require('./config/db'); // Ensure this path is correct
-const userRoutes = require('./routes/userRoutes');
+const path = require('path');
+const connectDB = require('../../shared/database/db.config'); // Import the shared DB config
 
-dotenv.config(); // Load environment variables from .env file
-connectDB(); // Connect to MongoDB
+// Load environment variables from the .env file located in the root folder
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+console.log("MONGODB_URI:", process.env.MONGODB_URI); // Debugging: Check if the .env variables are loaded
+
+const userRoutes = require('./routes/user.routes');
 
 const app = express();
 app.use(express.json());
 
+// Connect to MongoDB
+connectDB();
+
+// Routes
 app.use('/api/users', userRoutes);
 
-const PORT = process.env.PORT || 3002; // Use the PORT from .env or default to 5000
+// Basic test route
+app.get('/', (req, res) => {
+  res.send('Welcome to the User Service');
+});
+
+const PORT = process.env.USER_SERVICE_PORT || 3002; // Using USER_SERVICE_PORT from .env
 app.listen(PORT, () => {
-    console.log(`User Management Service running on port ${PORT}`);
+  console.log(`User Service running on port ${PORT}`);
 });

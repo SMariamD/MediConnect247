@@ -1,9 +1,10 @@
 const express = require("express");
-const { login } = require("../controllers/auth.controller");
+const { registerUser, loginUser } = require("../controllers/auth.controller");
 
 const router = express.Router();
 
-// Login route
-router.post("/login", login);
+// Registration and login endpoints
+router.post("/register", registerUser); // Admin only registration
+router.post("/login", loginUser); // Public login
 
 module.exports = router;
