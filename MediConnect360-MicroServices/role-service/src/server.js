@@ -1,41 +1,35 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const dotenv = require("dotenv");
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const dotenv = require('dotenv');
+const path = require('path');
+const connectDB = require('../../shared/database/db.config');
 
-const roleRoutes = require("./routes/role.routes");
+// Load environment variables
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-require('dotenv').config();
+const roleRoutes = require('./routes/role.routes');
+
 const app = express();
 
 // Middleware
+app.use(helmet());
+app.use(cors());
 app.use(express.json());
 
-
-// MongoDB Connection
-mongoose
-  .connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
-  .then(() => {
-    console.log("MongoDB Connected");
-  })
-  .catch((err) => {
-    console.error("MongoDB Connection Error:", err);
-  });
+// Connect to MongoDB
+connectDB();
 
 // Routes
-app.use("/api/roles", roleRoutes);
+app.use('/api/roles', roleRoutes);
 
 // Basic test route
-app.get("/", (req, res) => {
-    res.send("Welcome to MedicoPlus Backend");
-  });
-  
-  
-  // Server setup
-  const PORT = process.env.PORT || 3003;
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-  });
-  
+app.get('/', (req, res) => {
+  res.send('Welcome to the Role Service');
+});
+
+// Server setup
+const PORT = process.env.ROLE_SERVICE_PORT || 3003;
+app.listen(PORT, () => {
+  console.log(`Role Service running on port ${PORT}`);
+});

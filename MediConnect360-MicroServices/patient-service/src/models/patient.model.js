@@ -1,89 +1,65 @@
 const mongoose = require('mongoose');
 
 const patientSchema = new mongoose.Schema({
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  firstName: {
+  patientID: {
     type: String,
     required: true,
-    trim: true
+    unique: true,  // Ensures patientID is unique for each patient
+    index: true,   // Adds an index for faster lookups (useful for large data)
   },
-  lastName: {
+  name: {
     type: String,
     required: true,
-    trim: true
   },
-  dateOfBirth: {
-    type: Date,
-    required: true
+  age: {
+    type: Number,
+    required: true,
+  },
+  contact: {
+    type: String,
+    required: true,
   },
   gender: {
     type: String,
-    enum: ['Male', 'Female', 'Other'],
-    required: true
+    enum: ['Male', 'Female', 'Other'],  // Restrict to Male, Female, or Other
+    required: true,  // Gender is now a required field
   },
-  contactNumber: {
-    type: String,
-    required: true
-  },
-  email: {
+  healthComplaints: {
     type: String,
     required: true,
-    lowercase: true,
-    trim: true
   },
-  address: {
-    street: String,
-    city: String,
-    state: String,
-    zipCode: String,
-    country: String
+  registrationDate: {
+    type: Date,
+    default: Date.now,  // Automatically sets the registration date to the current time
   },
-  medicalHistory: [{
-    condition: String,
-    diagnosedDate: Date,
-    notes: String
-  }],
-  allergies: [{
-    allergen: String,
-    severity: {
-      type: String,
-      enum: ['Mild', 'Moderate', 'Severe']
-    },
-    diagnosed: Date
-  }],
-  medications: [{
-    name: String,
-    dosage: String,
-    frequency: String,
-    startDate: Date,
-    endDate: Date
-  }],
-  insuranceInfo: {
-    provider: String,
-    policyNumber: String,
-    groupNumber: String,
-    expiryDate: Date
+  additionalDiseases: {
+    type: String,  // Field for recording additional diseases
+    default: '',   // Default value is an empty string
   },
-  emergencyContact: {
-    name: String,
-    relationship: String,
-    phone: String,
-    email: String
-  }
-}, {
-  timestamps: true
+  referralDetails: {
+    type: String,  // Field for recording referral details
+    default: '',   // Default value is an empty string
+  },
 });
 
-// Add indexes for common queries
-patientSchema.index({ userId: 1 });
-patientSchema.index({ 'insuranceInfo.policyNumber': 1 });
-patientSchema.index({ email: 1 });
-patientSchema.index({ contactNumber: 1 });
+// Add a virtual field for admissions to easily fetch admission records linked to a patient
+patientSchema.virtual('admissions', {
+  ref: 'Admission',  // Reference to the Admission model
+  localField: 'patientID',  // The field in the Patient model
+  foreignField: 'patientID',  // The field in the Admission model that references the Patient model
+});
 
-const Patient = mongoose.model('Patient', patientSchema);
+// Add virtuals for diagnostic results and lab registrations
+patientSchema.virtual('diagnosticResults', {
+  ref: 'DiagnosticResult',  // Reference to the DiagnosticResult model
+  localField: 'patientID',  // The field in the Patient model
+  foreignField: 'patientID',  // The field in the DiagnosticResult model
+});
 
-module.exports = Patient;
+patientSchema.virtual('labRegistrations', {
+  ref: 'LabRegistration',  // Reference to the LabRegistration model
+  localField: 'patientID',  // The field in the Patient model
+  foreignField: 'patientID',  // The field in the LabRegistration model
+});
+
+module.exports = mongoose.model('Patient', patientSchema);
