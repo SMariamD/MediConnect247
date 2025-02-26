@@ -48,9 +48,11 @@ const registerUser = async (req, res) => {
   const { name, email, password, role, department } = req.body;
 
   try {
-    // Check if user already exists
-    let user = await axios.get(`http://localhost:3002/api/user/${email}`); // Check via user-service
-    if (user) {
+    // Check if user already exists by making an API request to the user-service
+    const userResponse = await axios.get(`http://localhost:3002/api/user/${email}`);
+    const existingUser = userResponse.data;
+
+    if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
 
@@ -58,8 +60,8 @@ const registerUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Create new user
-    user = {
+    // Create new user object
+    const newUser = {
       name,
       email,
       password: hashedPassword,
@@ -67,12 +69,15 @@ const registerUser = async (req, res) => {
       department,
     };
 
-    // Save user to database via user-service (this is just an example)
-    await axios.post("http://localhost:3002/api/user", user);
+    // Send new user to user-service to save
+    const userCreated = await axios.post("http://localhost:3002/api/user", newUser);
+
+    // Extract the newly created user data (including _id)
+    const user = userCreated.data;
 
     // Create JWT payload
     const payload = {
-      userId: user._id,
+      userId: user._id, // Now we have _id
       name: user.name,
       email: user.email,
       role: user.role,
@@ -81,6 +86,7 @@ const registerUser = async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
 
+    // Respond with the token
     res.status(201).json({ token });
   } catch (error) {
     console.error("Error in registration:", error);
