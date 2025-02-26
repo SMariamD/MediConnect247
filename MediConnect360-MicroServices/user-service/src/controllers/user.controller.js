@@ -33,6 +33,7 @@ const registerUser = async (req, res) => {
 
   // If user is not an Admin, department is required
   if (role !== 'Admin' && !department) {
+    console.error("Error during user registration:", error);
     return res.status(400).json({ message: "Department is required for non-admin users" });
   }
 
@@ -41,11 +42,12 @@ const registerUser = async (req, res) => {
 
   try {
     const response = await axios.post(
-      `http://auth-service:3001/api/auth/register`, // Update the port to match your auth service port
+      `http://auth-service:3001/api/auth/register`, // Ensure the correct port for your auth-service
       userData
     );
     res.status(201).json(response.data);
   } catch (error) {
+    console.error("Error registering user:", error); // Added for more detailed error logging
     res.status(500).json({ message: "Error registering user" });
   }
 };
@@ -56,11 +58,18 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const response = await axios.post(
-      `http://auth-service:3001/api/auth/login`, // Update the port to match your auth service port
+      `http://auth-service:3001/api/auth/login`, // Ensure the correct port for your auth-service
       req.body
     );
-    res.status(200).json(response.data);
+
+    // Check if login is successful and the response contains the token
+    if (response.data && response.data.token) {
+      return res.status(200).json(response.data); // Send token back to user
+    } else {
+      return res.status(400).json({ message: "Login failed, no token received" });
+    }
   } catch (error) {
+    console.error("Error logging in user:", error); // Added for better error tracking
     res.status(500).json({ message: "Error logging in user" });
   }
 };
