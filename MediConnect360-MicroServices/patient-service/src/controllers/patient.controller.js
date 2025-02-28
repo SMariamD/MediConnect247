@@ -1,146 +1,154 @@
 const Patient = require('../models/patient.model');
-const { publishEvent } = require('../utils/messageQueue');
+const asyncHandler = require('../middleware/asyncHandler');
+const { referralServiceClient } = require('../utils/serviceClient');
 
-const patientController = {
-  // Create a new patient
-  async createPatient(req, res) {
-    try {
-      const patientData = req.body;
-      const patient = new Patient(patientData);
-      await patient.save();
+// Register a new patient (Only accessible by 'clerk' role)
+const registerPatient = asyncHandler(async (req, res) => {
+  const { name, age, contact, gender, healthComplaints } = req.body;
 
-      // Publish event for patient creation
-      await publishEvent('patient.created', {
-        patientId: patient._id,
-        userId: patient.userId
-      });
-
-      res.status(201).json(patient);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
-    }
-  },
-
-  // Get patient by ID
-  async getPatientById(req, res) {
-    try {
-      const patient = await Patient.findById(req.params.id);
-      if (!patient) {
-        return res.status(404).json({ error: 'Patient not found' });
-      }
-      res.json(patient);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  },
-
-  // Get patient by user ID
-  async getPatientByUserId(req, res) {
-    try {
-      const patient = await Patient.findOne({ userId: req.params.userId });
-      if (!patient) {
-        return res.status(404).json({ error: 'Patient not found' });
-      }
-      res.json(patient);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  },
-
-  // Update patient
-  async updatePatient(req, res) {
-    try {
-      const patient = await Patient.findByIdAndUpdate(
-        req.params.id,
-        req.body,
-        { new: true, runValidators: true }
-      );
-      
-      if (!patient) {
-        return res.status(404).json({ error: 'Patient not found' });
-      }
-
-      // Publish event for patient update
-      await publishEvent('patient.updated', {
-        patientId: patient._id,
-        userId: patient.userId,
-        updates: req.body
-      });
-
-      res.json(patient);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
-    }
-  },
-
-  // Delete patient
-  async deletePatient(req, res) {
-    try {
-      const patient = await Patient.findByIdAndDelete(req.params.id);
-      
-      if (!patient) {
-        return res.status(404).json({ error: 'Patient not found' });
-      }
-
-      // Publish event for patient deletion
-      await publishEvent('patient.deleted', {
-        patientId: patient._id,
-        userId: patient.userId
-      });
-
-      res.json({ message: 'Patient deleted successfully' });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  },
-
-  // Add medical history
-  async addMedicalHistory(req, res) {
-    try {
-      const patient = await Patient.findByIdAndUpdate(
-        req.params.id,
-        { $push: { medicalHistory: req.body } },
-        { new: true, runValidators: true }
-      );
-
-      if (!patient) {
-        return res.status(404).json({ error: 'Patient not found' });
-      }
-
-      await publishEvent('patient.medicalHistory.added', {
-        patientId: patient._id,
-        medicalHistory: req.body
-      });
-
-      res.json(patient);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
-    }
-  },
-
-  // Update insurance information
-  async updateInsurance(req, res) {
-    try {
-      const patient = await Patient.findByIdAndUpdate(
-        req.params.id,
-        { $set: { insuranceInfo: req.body } },
-        { new: true, runValidators: true }
-      );
-
-      if (!patient) {
-        return res.status(404).json({ error: 'Patient not found' });
-      }
-
-      await publishEvent('patient.insurance.updated', {
-        patientId: patient._id,
-        insuranceInfo: req.body
-      });
-
-      res.json(patient);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
-    }
+  // Validate patient data
+  const validationError = validatePatientData(req.body);
+  if (validationError) {
+    return res.status(400).json({ message: validationError });
   }
+
+  const newPatient = new Patient({
+    patientID: generatePatientID(),
+    name,
+    age,
+    contact,
+    gender,
+    healthComplaints,
+  });
+
+  await newPatient.save();
+  res.status(201).json(newPatient);
+});
+
+// Helper function to validate patient data
+const validatePatientData = (data) => {
+  const { name, age, contact, gender, healthComplaints } = data;
+  if (!name || !age || !contact || !gender || !healthComplaints) {
+    return 'Missing required fields';
+  }
+
+  // You can add more validation for contact if needed (e.g., regex for phone number format)
+  return null;
 };
 
-module.exports = patientController;
+// Generate a unique patient ID
+const generatePatientID = () => {
+  return `P${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+};
+
+// Fetch patient details by ID (accessible by Doctor, Nurse, or Paramedic)
+const getPatientDetails = asyncHandler(async (req, res) => {
+  const patient = await Patient.findOne({ patientID: req.params.id });
+  if (!patient) {
+    return res.status(404).json({ message: 'Patient not found' });
+  }
+
+  // Get patient's referrals
+  try {
+    const referralsResponse = await referralServiceClient.get(`/referrals/patient/${patient.patientID}`, {
+      headers: { authorization: req.headers.authorization }
+    });
+    patient.referrals = referralsResponse.data.referrals;
+  } catch (error) {
+    console.error('Failed to fetch patient referrals:', error.message);
+    patient.referrals = [];
+  }
+
+  res.json(patient);
+});
+
+// Update patient details (additional diseases and referral details)
+const updatePatientDetails = asyncHandler(async (req, res) => {
+  const { additionalDiseases, referralDetails } = req.body;
+
+  const patient = await Patient.findOne({ patientID: req.params.id });
+  if (!patient) {
+    return res.status(404).json({ message: 'Patient not found' });
+  }
+
+  // Update additional diseases and referral details
+  if (additionalDiseases) {
+    patient.additionalDiseases = additionalDiseases;
+  }
+  if (referralDetails) {
+    patient.referralDetails = referralDetails;
+  }
+
+  await patient.save();
+  res.status(200).json({ message: 'Patient details updated successfully', patient });
+});
+
+// List all patients (Only accessible by 'clerk' or 'admin' roles)
+const listAllPatients = asyncHandler(async (req, res) => {
+  let filter = {};
+
+  if (req.query.date) {
+    const date = new Date(req.query.date);
+    const startOfDay = new Date(date.setHours(0, 0, 0));
+    const endOfDay = new Date(date.setHours(23, 59, 59));
+    filter.registrationDate = { $gte: startOfDay, $lt: endOfDay };
+  }
+
+  const patients = await Patient.find(filter);
+  res.json(patients);
+});
+
+// Handle referral notifications
+const handleReferralNotification = asyncHandler(async (req, res) => {
+  const { patientID, referralId, services, referredFrom, referredTo } = req.body;
+
+  const patient = await Patient.findOne({ patientID });
+  if (!patient) {
+    return res.status(404).json({ message: 'Patient not found' });
+  }
+
+  // Add referral to patient's referral history
+  if (!patient.referralHistory) {
+    patient.referralHistory = [];
+  }
+
+  patient.referralHistory.push({
+    referralId,
+    services,
+    referredFrom,
+    referredTo,
+    date: new Date()
+  });
+
+  await patient.save();
+  res.status(200).json({ message: 'Referral notification processed' });
+});
+
+// Handle referral status updates
+const handleReferralStatusUpdate = asyncHandler(async (req, res) => {
+  const { patientID, referralId, status } = req.body;
+
+  const patient = await Patient.findOne({ patientID });
+  if (!patient) {
+    return res.status(404).json({ message: 'Patient not found' });
+  }
+
+  // Update referral status in patient's history
+  const referral = patient.referralHistory.find(r => r.referralId === referralId);
+  if (referral) {
+    referral.status = status;
+    referral.lastUpdated = new Date();
+    await patient.save();
+  }
+
+  res.status(200).json({ message: 'Referral status update processed' });
+});
+
+module.exports = { 
+  registerPatient, 
+  getPatientDetails, 
+  listAllPatients, 
+  updatePatientDetails,
+  handleReferralNotification,
+  handleReferralStatusUpdate
+};

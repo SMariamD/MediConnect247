@@ -1,20 +1,23 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
-const { connectQueue } = require('./utils/messageQueue');
+const path = require('path');
+const dotenv = require('dotenv');
+const connectDB = require('../../shared/database/db.config');
 const patientRoutes = require('./routes/patient.routes');
 
-// Load environment variables
-require('dotenv').config();
+// Load environment variables from root .env
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const app = express();
-const PORT = process.env.PATIENT_SERVICE_PORT || 3002;
 
 // Middleware
 app.use(cors());
 app.use(helmet());
 app.use(express.json());
+
+// Connect to MongoDB using shared config
+connectDB();
 
 // Routes
 app.use('/api/patients', patientRoutes);
@@ -24,48 +27,12 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'healthy' });
 });
 
-// Function to attempt RabbitMQ connection with retries
-const connectWithRetry = async (retries = 5, interval = 5000) => {
-  for (let i = 0; i < retries; i++) {
-    try {
-      await connectQueue();
-      console.log('Successfully connected to RabbitMQ');
-      return true;
-    } catch (err) {
-      console.error(`RabbitMQ connection attempt ${i + 1} failed:`, err.message);
-      if (i < retries - 1) {
-        console.log(`Retrying in ${interval/1000} seconds...`);
-        await new Promise(resolve => setTimeout(resolve, interval));
-      }
-    }
-  }
-  return false;
-};
+// Start server
+const PORT = process.env.PATIENT_SERVICE_PORT || 3004;
+app.listen(PORT, () => {
+  console.log(`Patient Service running on port ${PORT}`);
+});
 
-// Initialize services and start server
-const initializeServices = async () => {
-  try {
-    // Connect to MongoDB
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log('MongoDB Connected');
-
-    // Connect to RabbitMQ with retries
-    const rabbitMQConnected = await connectWithRetry();
-    if (!rabbitMQConnected) {
-      throw new Error('Failed to connect to RabbitMQ after multiple retries');
-    }
-
-    // Start server only after all connections are established
-    app.listen(PORT, () => {
-      console.log(`Patient Service running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error('Service initialization failed:', error);
-    process.exit(1);
-  }
-};
-
-// Handle uncaught exceptions
 process.on('uncaughtException', (error) => {
   console.error('Uncaught Exception:', error);
   process.exit(1);
@@ -76,5 +43,3 @@ process.on('unhandledRejection', (error) => {
   console.error('Unhandled Rejection:', error);
   process.exit(1);
 });
-
-initializeServices();

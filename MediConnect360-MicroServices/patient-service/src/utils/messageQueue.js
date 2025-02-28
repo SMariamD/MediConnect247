@@ -31,7 +31,15 @@ const connectQueue = async () => {
     const exchange = 'mediconnect360';
     await channel.assertExchange(exchange, 'topic', { durable: true });
     
-    console.log('Successfully connected to RabbitMQ');
+    // Assert queues for patient service events
+    await channel.assertQueue('patient.registration', { durable: true });
+    await channel.assertQueue('patient.update', { durable: true });
+    
+    // Bind queues to exchange
+    await channel.bindQueue('patient.registration', exchange, 'patient.registered');
+    await channel.bindQueue('patient.update', exchange, 'patient.updated');
+    
+    console.log('Successfully connected to RabbitMQ and setup patient queues');
   } catch (error) {
     console.error('RabbitMQ connection error:', error);
     throw error;

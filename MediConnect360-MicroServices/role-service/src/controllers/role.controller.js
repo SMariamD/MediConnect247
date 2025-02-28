@@ -54,11 +54,17 @@ const deleteRole = async (req, res) => {
   try {
     const { name } = req.params;
 
-    const role = await Role.findOneAndDelete({ name });
+    // Don't allow deleting the Admin role
+    if (name === "Admin") {
+      return res.status(400).json({ message: "Cannot delete Admin role" });
+    }
+
+    const role = await Role.findOne({ name });
     if (!role) {
       return res.status(404).json({ message: "Role not found" });
     }
 
+    await role.deleteOne();
     res.json({ message: "Role deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
