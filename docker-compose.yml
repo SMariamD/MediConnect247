@@ -1,110 +1,49 @@
+version: '3'
+
 services:
-  # API Gateway
-  api-gateway:
-    build:
-      context: ./MediConnect360-MicroServices/api-gateway
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    env_file: .env
-    depends_on:
-      - auth-service
-      - user-service
-      - patient-service
-      - referral-service
-      - role-service
-    networks:
-      - mediconnect-network
-
-  # Auth Service
   auth-service:
-    build:
-      context: ./MediConnect360-MicroServices/auth-service
-      dockerfile: Dockerfile
-    env_file: .env
-    depends_on:
-      - mongodb
-      - rabbitmq
-    networks:
-      - mediconnect-network
+    build: ./auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=mediconnect360_secret_key_2025
+    volumes:
+      - ./auth-service:/app
+      - /app/node_modules
+    restart: unless-stopped
 
-  # User Service
-  user-service:
-    build:
-      context: ./MediConnect360-MicroServices/user-service
-      dockerfile: Dockerfile
-    env_file: .env
-    depends_on:
-      - mongodb
-      - rabbitmq
-    networks:
-      - mediconnect-network
-
-  # Patient Service
   patient-service:
-    build:
-      context: ./MediConnect360-MicroServices/patient-service
-      dockerfile: Dockerfile
+    build: ./patient-service
     ports:
       - "3002:3002"
-    env_file: .env
+    environment:
+      - PORT=3002
+      - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=mediconnect360_secret_key_2025
+      - AUTH_SERVICE_URL=http://auth-service:3001
+    volumes:
+      - ./patient-service:/app
+      - /app/node_modules
+    restart: unless-stopped
     depends_on:
-      - mongodb
-      - rabbitmq
-    networks:
-      - mediconnect-network
+      - auth-service
 
-  # Referral Service
-  referral-service:
-    build:
-      context: ./MediConnect360-MicroServices/referral-service
-      dockerfile: Dockerfile
+  treatment-service:
+    build: ./treatment-service
     ports:
       - "3003:3003"
-    env_file: .env
-    depends_on:
-      - mongodb
-      - rabbitmq
-    networks:
-      - mediconnect-network
-
-  # Role Service
-  role-service:
-    build:
-      context: ./MediConnect360-MicroServices/role-service
-      dockerfile: Dockerfile
-    env_file: .env
-    depends_on:
-      - mongodb
-      - rabbitmq
-    networks:
-      - mediconnect-network
-
-  # MongoDB
-  mongodb:
-    image: mongo:latest
-    ports:
-      - "27017:27017"
+    environment:
+      - PORT=3003
+      - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=mediconnect360_secret_key_2025
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - PATIENT_SERVICE_URL=http://patient-service:3002
     volumes:
-      - mongodb_data:/data/db
-    networks:
-      - mediconnect-network
-
-  # RabbitMQ
-  rabbitmq:
-    image: rabbitmq:3-management
-    ports:
-      - "5672:5672"   # AMQP protocol port
-      - "15672:15672" # Management UI port
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    networks:
-      - mediconnect-network
-
-volumes:
-  mongodb_data:
-  rabbitmq_data:
-
-networks:
-  mediconnect-network:
-    driver: bridge
+      - ./treatment-service:/app
+      - /app/node_modules
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - patient-service
