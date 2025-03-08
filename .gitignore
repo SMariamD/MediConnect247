@@ -49,6 +49,9 @@ coverage
 # Output of 'npm pack'
 *.tgz
 
+# Jenkins
+jenkins/jenkins_home/
+
 # Yarn Integrity file
 .yarn-integrity
 
