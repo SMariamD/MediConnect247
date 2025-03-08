@@ -12,6 +12,8 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+                sh 'node --version'
+                sh 'npm --version'
             }
         }
         
