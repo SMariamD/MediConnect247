@@ -18,3 +18,6 @@ services:
 
 networks:
   jenkins-network:
+
+volumes:
+  jenkins_home:
