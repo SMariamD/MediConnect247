@@ -7,9 +7,14 @@ pipeline {
         PATIENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-patient-service"
         TREATMENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-treatment-service"
         
-        // JIRA configuration
-        JIRA_SITE = "MediConnect-JIRA"
+        // JIRA configuration - ensure this matches your Jenkins JIRA site name exactly
+        JIRA_SITE = "MediConnect-JIRA" 
         JIRA_PROJECT = "SCRUM"
+    }
+    
+    // Configure JIRA credentials
+    options {
+        jiraCredentials('MediConnect-JIRA')
     }
     
     stages {
@@ -86,9 +91,13 @@ pipeline {
                 def commitMessage = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
                 echo "Last commit message: ${commitMessage}"
                 
-                // Extract JIRA issue key from commit message
-                def matcher = commitMessage =~ /([A-Z]+-[0-9]+)/
-                def issueKey = matcher ? matcher[0][0] : null
+                // Extract JIRA issue key from commit message - avoid storing matcher in variable
+                def issueKey = null
+                def commitMatches = (commitMessage =~ /([A-Z]+-[0-9]+)/)
+                if (commitMatches) {
+                    issueKey = commitMatches[0][0]
+                    commitMatches = null // Clear reference to avoid serialization issues
+                }
                 
                 // If not found in commit message, try merged branch name
                 if (!issueKey) {
@@ -96,8 +105,11 @@ pipeline {
                     def mergeCommit = sh(script: 'git log --merges -1 --pretty=%s', returnStdout: true).trim()
                     echo "Last merge commit: ${mergeCommit}"
                     
-                    def mergeMatcher = mergeCommit =~ /([A-Z]+-[0-9]+)/
-                    issueKey = mergeMatcher ? mergeMatcher[0][0] : null
+                    def mergeMatches = (mergeCommit =~ /([A-Z]+-[0-9]+)/)
+                    if (mergeMatches) {
+                        issueKey = mergeMatches[0][0]
+                        mergeMatches = null // Clear reference to avoid serialization issues
+                    }
                 }
                 
                 // If still not found, try branch name as fallback
@@ -106,13 +118,17 @@ pipeline {
                     def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
                     echo "Branch name: ${branchName}"
                     
-                    def branchMatcher = branchName =~ /([A-Z]+-[0-9]+)/
-                    issueKey = branchMatcher ? branchMatcher[0][0] : null
+                    def branchMatches = (branchName =~ /([A-Z]+-[0-9]+)/)
+                    if (branchMatches) {
+                        issueKey = branchMatches[0][0]
+                        branchMatches = null // Clear reference to avoid serialization issues
+                    }
                 }
                 
                 if (issueKey) {
                     echo "Found JIRA issue key: ${issueKey}"
-                    jiraComment comment: "Build #${BUILD_NUMBER} passed successfully. Docker images have been pushed and deployed.", issueKey: issueKey
+                    // Working with JIRA API - ensure proper parameter names
+                    jiraAddComment idOrKey: issueKey, comment: "Build #${BUILD_NUMBER} passed successfully. Docker images have been pushed and deployed."
                     jiraTransitionIssue idOrKey: issueKey, input: [transition: [id: '31']]  // Transition to 'In Testing'
                 } else {
                     echo "No JIRA issue key found in commit message, merge commit, or branch name"
@@ -126,9 +142,13 @@ pipeline {
                 def commitMessage = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
                 echo "Last commit message: ${commitMessage}"
                 
-                // Extract JIRA issue key from commit message
-                def matcher = commitMessage =~ /([A-Z]+-[0-9]+)/
-                def issueKey = matcher ? matcher[0][0] : null
+                // Extract JIRA issue key from commit message - avoid storing matcher in variable
+                def issueKey = null
+                def commitMatches = (commitMessage =~ /([A-Z]+-[0-9]+)/)
+                if (commitMatches) {
+                    issueKey = commitMatches[0][0]
+                    commitMatches = null // Clear reference to avoid serialization issues
+                }
                 
                 // If not found in commit message, try merged branch name
                 if (!issueKey) {
@@ -136,8 +156,11 @@ pipeline {
                     def mergeCommit = sh(script: 'git log --merges -1 --pretty=%s', returnStdout: true).trim()
                     echo "Last merge commit: ${mergeCommit}"
                     
-                    def mergeMatcher = mergeCommit =~ /([A-Z]+-[0-9]+)/
-                    issueKey = mergeMatcher ? mergeMatcher[0][0] : null
+                    def mergeMatches = (mergeCommit =~ /([A-Z]+-[0-9]+)/)
+                    if (mergeMatches) {
+                        issueKey = mergeMatches[0][0]
+                        mergeMatches = null // Clear reference to avoid serialization issues
+                    }
                 }
                 
                 // If still not found, try branch name as fallback
@@ -146,13 +169,17 @@ pipeline {
                     def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
                     echo "Branch name: ${branchName}"
                     
-                    def branchMatcher = branchName =~ /([A-Z]+-[0-9]+)/
-                    issueKey = branchMatcher ? branchMatcher[0][0] : null
+                    def branchMatches = (branchName =~ /([A-Z]+-[0-9]+)/)
+                    if (branchMatches) {
+                        issueKey = branchMatches[0][0]
+                        branchMatches = null // Clear reference to avoid serialization issues
+                    }
                 }
                 
                 if (issueKey) {
                     echo "Found JIRA issue key: ${issueKey}"
-                    jiraComment comment: "Build #${BUILD_NUMBER} failed. See ${BUILD_URL} for details.", issueKey: issueKey
+                    // Working with JIRA API - ensure proper parameter names
+                    jiraAddComment idOrKey: issueKey, comment: "Build #${BUILD_NUMBER} failed. See ${BUILD_URL} for details."
                 } else {
                     echo "No JIRA issue key found in commit message, merge commit, or branch name"
                 }
