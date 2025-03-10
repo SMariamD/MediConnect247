@@ -82,7 +82,10 @@ pipeline {
         success {
             echo 'Pipeline completed successfully!'
             script {
-                def issueKey = findIssueKeyInBranch()
+                def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+                def matcher = branchName =~ /([A-Z]+-[0-9]+)/
+                def issueKey = matcher ? matcher[0][0] : null
+                
                 if (issueKey) {
                     jiraComment comment: "Build #${BUILD_NUMBER} passed successfully. Docker images have been pushed and deployed.", issueKey: issueKey
                     jiraTransitionIssue idOrKey: issueKey, input: [transition: [id: '31']]  // Transition to 'In Testing'
@@ -92,18 +95,14 @@ pipeline {
         failure {
             echo 'Pipeline failed!'
             script {
-                def issueKey = findIssueKeyInBranch()
+                def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+                def matcher = branchName =~ /([A-Z]+-[0-9]+)/
+                def issueKey = matcher ? matcher[0][0] : null
+                
                 if (issueKey) {
                     jiraComment comment: "Build #${BUILD_NUMBER} failed. See ${BUILD_URL} for details.", issueKey: issueKey
                 }
             }
         }
-    }
-    
-    // Helper function to extract JIRA issue key from branch name
-    def findIssueKeyInBranch() {
-        def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
-        def matcher = branchName =~ /([A-Z]+-[0-9]+)/
-        return matcher ? matcher[0][0] : null
     }
 }
