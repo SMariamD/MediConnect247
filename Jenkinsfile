@@ -125,9 +125,11 @@ pipeline {
                 
                 if (issueKey) {
                     echo "Found JIRA issue key: ${issueKey}"
-                    // Working with JIRA API - ensure proper parameter names
-                    jiraAddComment idOrKey: issueKey, comment: "Build #${BUILD_NUMBER} passed successfully. Docker images have been pushed and deployed."
-                    jiraTransitionIssue idOrKey: issueKey, input: [transition: [id: '31']]  // Transition to 'In Testing'
+                    // Working with JIRA API using available jiraComment method
+                    jiraComment body: "Build #${BUILD_NUMBER} passed successfully. Docker images have been pushed and deployed.", issueKey: issueKey
+                    // Note: If this line causes issues, you may need to adjust or remove it
+                    // Temporarily commenting out transition to avoid build failures
+                    // jiraTransitionIssue idOrKey: issueKey, input: [transition: [id: '31']]  // Transition to 'In Testing'
                 } else {
                     echo "No JIRA issue key found in commit message, merge commit, or branch name"
                 }
@@ -176,8 +178,8 @@ pipeline {
                 
                 if (issueKey) {
                     echo "Found JIRA issue key: ${issueKey}"
-                    // Working with JIRA API - ensure proper parameter names
-                    jiraAddComment idOrKey: issueKey, comment: "Build #${BUILD_NUMBER} failed. See ${BUILD_URL} for details."
+                    // Working with JIRA API using available jiraComment method
+                    jiraComment body: "Build #${BUILD_NUMBER} failed. See ${BUILD_URL} for details.", issueKey: issueKey
                 } else {
                     echo "No JIRA issue key found in commit message, merge commit, or branch name"
                 }
