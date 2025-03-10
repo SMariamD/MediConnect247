@@ -47,6 +47,14 @@ pipeline {
             }
         }
         
+        stage('Integration Testing with Mocha') {
+            steps {
+                sh 'npm install mocha chai chai-http'
+                sh 'npm run test:mocha || true'
+                junit(testResults: 'mochawesome-report/mochawesome.xml', allowEmptyResults: true)
+            }
+        }
+        
         stage('Push Images') {
             steps {
                 sh "docker push ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
