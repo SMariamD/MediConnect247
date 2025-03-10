@@ -12,10 +12,8 @@ pipeline {
         JIRA_PROJECT = "SCRUM"
     }
     
-    // Configure JIRA credentials
-    options {
-        jiraCredentials('MediConnect-JIRA')
-    }
+    // JIRA integration is configured through Jenkins global configuration
+    // and environment variables above
     
     stages {
         stage('Checkout') {
