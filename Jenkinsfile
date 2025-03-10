@@ -7,8 +7,8 @@ pipeline {
         PATIENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-patient-service"
         TREATMENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-treatment-service"
         
-        // JIRA configuration - ensure this matches your Jenkins JIRA site name exactly
-        JIRA_SITE = "MediConnect-JIRA" 
+        // JIRA configuration - using the correct Jenkins JIRA site ID
+        JIRA_SITE = "jiraintegration" 
         JIRA_PROJECT = "SCRUM"
     }
     
