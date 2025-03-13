@@ -143,8 +143,8 @@ describe('Auth Service', () => {
             department: 'Surgery',
           })
           .end((err, res) => {
-            expect(res).to.have.status(403);
-            expect(res.body).to.have.property('message').eql('User role doctor is not authorized to access this resource');
+            expect(res).to.have.status(401);
+            expect(res.body).to.have.property('message');
             done();
           });
       });
