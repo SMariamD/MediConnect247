@@ -12,17 +12,24 @@ const PORT = process.env.PORT || 3002;
 app.use(cors());
 app.use(express.json());
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log('Connected to MongoDB Atlas');
-  })
-  .catch((error) => {
-    console.error('Error connecting to MongoDB:', error);
-    if (process.env.NODE_ENV !== 'test') {
-      process.exit(1);
-    }
-  });
+// Connect to MongoDB - deferred for testing
+const connectDB = () => {
+  return mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+      console.log('Connected to MongoDB Atlas');
+    })
+    .catch((error) => {
+      console.error('Error connecting to MongoDB:', error);
+      if (process.env.NODE_ENV !== 'test') {
+        process.exit(1);
+      }
+    });
+};
+
+// Only connect automatically if not being used for testing
+if (process.env.NODE_ENV !== 'test') {
+  connectDB();
+}
 
 // Routes
 app.use('/api/patients', patientRoutes);

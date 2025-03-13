@@ -1,3 +1,6 @@
+// Set test environment before importing modules
+process.env.NODE_ENV = 'test';
+
 const request = require('supertest');
 const app = require('../../treatment-service/src/server');
 const chai = require('chai');

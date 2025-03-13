@@ -1,3 +1,6 @@
+// Set test environment before importing modules
+process.env.NODE_ENV = 'test';
+
 const request = require('supertest');
 const app = require('../../patient-service/src/server');
 const jwt = require('jsonwebtoken');

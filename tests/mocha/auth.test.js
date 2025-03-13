@@ -18,10 +18,14 @@ before(async () => {
   await mongoose.connect(uri, { useNewUrlParser: true, useUnifiedTopology: true });
 });
 
-after(async () => {
-  await mongoose.connection.dropDatabase();
-  await mongoose.connection.close();
-  await mongoServer.stop();
+after(async function() {
+  try {
+    await mongoose.connection.dropDatabase();
+    await mongoose.connection.close();
+    await mongoServer.stop();
+  } catch (err) {
+    console.error('Error in after hook:', err);
+  }
 });
 
 describe('Auth Service', () => {
