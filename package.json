@@ -3,13 +3,12 @@
   "version": "1.0.0",
   "description": "A microservice-based patient information system for tertiary care hospitals designed to handle patient registration, treatment, and diagnostic services.",
   "main": "index.js",
-  "type": "module",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "test": "jest --detectOpenHandles",
-    "test:mocha": "mocha tests/mocha/**/*.test.js --timeout 10000 --reporter mochawesome --reporter-options reportDir=mochawesome-report,reportFilename=mochawesome --require=es-module-shims"
+    "test:mocha": "mocha tests/mocha/**/*.test.js --timeout 10000 --reporter mochawesome --reporter-options reportDir=mochawesome-report,reportFilename=mochawesome"
   },
   "keywords": [],
   "author": "",
