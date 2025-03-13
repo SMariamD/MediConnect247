@@ -8,7 +8,16 @@
   },
   "scripts": {
     "test": "jest --detectOpenHandles",
-    "test:mocha": "mocha tests/mocha/**/*.test.js --timeout 10000 --reporter mochawesome --reporter-options reportDir=mochawesome-report,reportFilename=mochawesome"
+    "test:mocha": "mocha tests/mocha/**/*.test.js --timeout 30000 --reporter mochawesome --reporter-options reportDir=mochawesome-report,reportFilename=mochawesome",
+    "test:mocha:min": "mocha tests/mocha/**/*.test.js --timeout 30000 --reporter min",
+    "test:mocha:all": "mocha tests/mocha/**/*.test.js --timeout 60000",
+    "test:mocha:spec": "mocha tests/mocha/**/*.test.js --timeout 30000 --reporter spec",
+    "test:mocha:nyan": "mocha tests/mocha/**/*.test.js --timeout 30000 --reporter nyan",
+    "test:mocha:dot": "mocha tests/mocha/**/*.test.js --timeout 30000 --reporter dot",
+    "test:mocha:auth": "mocha tests/mocha/auth.test.js --timeout 30000",
+    "test:mocha:patient": "mocha tests/mocha/patientService.test.js --timeout 30000",
+    "test:mocha:referral": "mocha tests/mocha/referralController.test.js --timeout 30000",
+    "test:mocha:treatment": "mocha tests/mocha/treatmentController.test.js --timeout 30000"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +31,7 @@
     "mochawesome-report-generator": "^6.2.0",
     "mongodb-memory-server": "^10.1.4",
     "mongoose": "^8.11.0",
+    "sinon": "^19.0.2",
     "supertest": "^7.0.0"
   },
   "dependencies": {

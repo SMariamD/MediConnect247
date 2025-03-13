@@ -1,20 +1,27 @@
 const request = require('supertest');
 const mongoose = require('mongoose');
-const app = require('../patient-service/src/server');
-const authApp = require('../auth-service/src/server');
+const { MongoMemoryServer } = require('mongodb-memory-server');
 
 // Set environment variables for testing
-process.env.MONGODB_URI = 'mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority';
-process.env.JWT_SECRET = 'test_secret';
 process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test_secret';
 
 // Increase the timeout for all tests
 jest.setTimeout(30000);
 
+let mongoServer;
+let app;
+let authApp;
 let authToken;
 
 beforeAll(async () => {
-  // MongoDB connection is handled by the server.js file
+  // Use MongoDB memory server for isolated testing
+  mongoServer = await MongoMemoryServer.create();
+  process.env.MONGODB_URI = mongoServer.getUri();
+  
+  // Import the apps after setting up the environment
+  app = require('../patient-service/src/server');
+  authApp = require('../auth-service/src/server');
   
   // Create a test user and get auth token
   await request(authApp)
@@ -24,8 +31,8 @@ beforeAll(async () => {
       password: 'Test@123',
       email: 'testpatient@example.com',
       role: 'registration_clerk',
-      firstName: 'Test',
-      lastName: 'User'
+      fullName: 'Test User',
+      department: 'Administration'
     });
   
   const loginRes = await request(authApp)
@@ -39,7 +46,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+  }
+  if (mongoServer) {
+    await mongoServer.stop();
+  }
 });
 
 describe('Patient Registration Service', () => {

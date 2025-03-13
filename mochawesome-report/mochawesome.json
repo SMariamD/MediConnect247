@@ -1,0 +1,718 @@
+{
+  "stats": {
+    "suites": 4,
+    "tests": 7,
+    "passes": 1,
+    "pending": 0,
+    "failures": 6,
+    "start": "2025-03-13T15:36:14.460Z",
+    "end": "2025-03-13T15:36:36.277Z",
+    "duration": 21817,
+    "testsRegistered": 17,
+    "passPercent": 5.88235294117647,
+    "pendingPercent": 0,
+    "other": 4,
+    "hasOther": true,
+    "skipped": 10,
+    "hasSkipped": true
+  },
+  "results": [
+    {
+      "uuid": "c1ff4733-707f-451d-8f0e-638a6c3641df",
+      "title": "",
+      "fullFile": "",
+      "file": "",
+      "beforeHooks": [
+        {
+          "title": "\"before all\" hook in \"{root}\"",
+          "fullTitle": "\"before all\" hook in \"{root}\"",
+          "timedOut": false,
+          "duration": 1743,
+          "state": null,
+          "speed": null,
+          "pass": false,
+          "fail": false,
+          "pending": false,
+          "context": null,
+          "code": "this.timeout(15000); // Increase timeout for DB setup\nmongoServer = await MongoMemoryServer.create();\nconst uri = mongoServer.getUri();\n\n// Close existing connections if there are any\nif (mongoose.connection.readyState !== 0) {\n  await mongoose.connection.close();\n}\n\n// Connect to the in-memory database\nawait mongoose.connect(uri);\nconsole.log('Connected to the in-memory database');",
+          "err": {},
+          "uuid": "f0efe421-e8f7-48db-b1e5-b4c013869e65",
+          "parentUUID": "c1ff4733-707f-451d-8f0e-638a6c3641df",
+          "isHook": true,
+          "skipped": false
+        }
+      ],
+      "afterHooks": [
+        {
+          "title": "\"after all\" hook in \"{root}\"",
+          "fullTitle": "\"after all\" hook in \"{root}\"",
+          "timedOut": false,
+          "duration": 20,
+          "state": "failed",
+          "speed": null,
+          "pass": false,
+          "fail": true,
+          "pending": false,
+          "context": null,
+          "code": "this.timeout(15000); // Increase timeout for cleanup\ntry {\n  // Only disconnect if we're connected\n  if (mongoose.connection.readyState !== 0) {\n    await mongoose.connection.dropDatabase();\n    await mongoose.connection.close();\n  }\n  if (mongoServer) {\n    await mongoServer.stop();\n  }\n  console.log('Closed the database connection');\n} catch (err) {\n  console.error('Error during cleanup:', err);\n}",
+          "err": {
+            "message": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 201 but got 500",
+            "estack": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 201 but got 500\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js:117:29\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+            "diff": "- 500\n+ 201\n"
+          },
+          "uuid": "647dbe97-e6b6-4c8d-b840-0288d83cf19e",
+          "parentUUID": "c1ff4733-707f-451d-8f0e-638a6c3641df",
+          "isHook": true,
+          "skipped": false
+        }
+      ],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+          "title": "Auth Service",
+          "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js",
+          "file": "/tests/mocha/auth.test.js",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "should register a new user",
+              "fullTitle": "Auth Service should register a new user",
+              "timedOut": true,
+              "duration": 10002,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .post('/api/auth/register')\n  .send({\n    username: 'testuser',\n    password: 'Test@123',\n    email: 'testuser@example.com',\n    fullName: 'Test User',\n    role: 'admin',\n    department: 'Medicine',\n  })\n  .end((err, res) => {\n    expect(res).to.have.status(201);\n    expect(res.body).to.have.property('message').eql('User registered successfully');\n    expect(res.body).to.have.property('token');\n    expect(res.body.user).to.have.property('id');\n    token = res.body.token;\n    done();\n  });",
+              "err": {
+                "message": "Error: Timeout of 10000ms exceeded. For async tests and hooks, ensure \"done()\" is called; if returning a Promise, ensure it resolves. (/Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js)",
+                "estack": "Error: Timeout of 10000ms exceeded. For async tests and hooks, ensure \"done()\" is called; if returning a Promise, ensure it resolves. (/Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js)\n    at listOnTimeout (node:internal/timers:614:17)\n    at process.processTimers (node:internal/timers:549:7)",
+                "diff": null
+              },
+              "uuid": "47c7992f-f21f-4eab-83cd-0575f047ef4b",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should login a registered user",
+              "fullTitle": "Auth Service should login a registered user",
+              "timedOut": false,
+              "duration": 50,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .post('/api/auth/login')\n  .send({\n    username: 'testuser',\n    password: 'Test@123',\n  })\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body).to.have.property('message').eql('Login successful');\n    expect(res.body).to.have.property('token');\n    done();\n  });",
+              "err": {
+                "message": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 201 but got 500",
+                "estack": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 201 but got 500\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js:27:29\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+                "diff": "- 500\n+ 201\n"
+              },
+              "uuid": "dd3f331b-c017-4cf0-a7bf-0216c333a1c3",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should get the current user when authorized",
+              "fullTitle": "Auth Service should get the current user when authorized",
+              "timedOut": false,
+              "duration": 2,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .get('/api/auth/me')\n  .set('Authorization', `Bearer ${token}`)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body).to.have.property('username').eql('testuser');\n    expect(res.body).to.have.property('fullName').eql('Test User');\n    done();\n  });",
+              "err": {
+                "message": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 200 but got 401",
+                "estack": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 200 but got 401\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js:56:29\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+                "diff": "- 401\n+ 200\n"
+              },
+              "uuid": "6a3907d9-1a03-41d8-8b9a-04929839142b",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should not get the current user when no token is provided",
+              "fullTitle": "Auth Service should not get the current user when no token is provided",
+              "timedOut": false,
+              "duration": 2,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .get('/api/auth/me')\n  .end((err, res) => {\n    expect(res).to.have.status(401);\n    expect(res.body).to.have.property('message').eql('No token, authorization denied');\n    done();\n  });",
+              "err": {},
+              "uuid": "9c541bac-8602-4e0e-9916-23cf2bbc4fbe",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should verify the token is valid",
+              "fullTitle": "Auth Service should verify the token is valid",
+              "timedOut": false,
+              "duration": 3,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .get('/api/auth/verify')\n  .set('Authorization', `Bearer ${token}`)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body).to.have.property('valid').eql(true);\n    done();\n  });",
+              "err": {
+                "message": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 200 but got 401",
+                "estack": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 200 but got 401\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js:78:29\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+                "diff": "- 401\n+ 200\n"
+              },
+              "uuid": "ef0b82eb-9963-4e01-bcdd-0dd815872527",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should allow admin to register a user",
+              "fullTitle": "Auth Service should allow admin to register a user",
+              "timedOut": false,
+              "duration": 2,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .post('/api/auth/admin/register')\n  .set('Authorization', `Bearer ${token}`)\n  .send({\n    username: 'adminuser',\n    password: 'Admin@123',\n    email: 'adminuser@example.com',\n    fullName: 'Admin User',\n    role: 'doctor',\n    department: 'Surgery',\n  })\n  .end((err, res) => {\n    expect(res).to.have.status(201);\n    expect(res.body).to.have.property('message').eql('User registered successfully');\n    done();\n  });",
+              "err": {
+                "message": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 201 but got 401",
+                "estack": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 201 but got 401\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js:97:29\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+                "diff": "- 401\n+ 201\n"
+              },
+              "uuid": "95c8ea17-7c3c-4e07-9009-665b7679a7f2",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should not allow non-admin to register a user",
+              "fullTitle": "Auth Service should not allow non-admin to register a user",
+              "timedOut": false,
+              "duration": 9957,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "// First register a normal user with doctor role\nchai.request(app)\n  .post('/api/auth/register')\n  .send({\n    username: 'normaluser',\n    password: 'Normal@123',\n    email: 'normaluser@example.com',\n    fullName: 'Normal User',\n    role: 'doctor',  // Intentionally non-admin role\n    department: 'Surgery',\n  })\n  .end((err, res) => {\n    // Expect this registration to succeed\n    expect(res).to.have.status(201);\n    expect(res.body).to.have.property('token');\n    \n    // Then try to use this non-admin user to register another user via admin endpoint\n    chai.request(app)\n      .post('/api/auth/admin/register')\n      .set('Authorization', `Bearer ${res.body.token}`)\n      .send({\n        username: 'adminuser2',\n        password: 'Admin@123',\n        email: 'adminuser2@example.com',\n        fullName: 'Admin User 2',\n        role: 'doctor',\n        department: 'Surgery',\n      })\n      .end((err, res) => {\n        // This should fail with 401 since the token is from a non-admin user\n        expect(res).to.have.status(401);\n        expect(res.body).to.have.property('message');\n        done();\n      });\n  });",
+              "err": {
+                "message": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 200 but got 500",
+                "estack": "AssertionError: expected Response{ _events: {}, …(35), …(2) } to have status code 200 but got 500\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/auth.test.js:44:29\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+                "diff": "- 500\n+ 200\n"
+              },
+              "uuid": "95e586ce-6bd0-4bce-9ff8-3f1459edb3a9",
+              "parentUUID": "4e681534-296e-4e95-9ca5-ad821c7e466c",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [
+            "9c541bac-8602-4e0e-9916-23cf2bbc4fbe"
+          ],
+          "failures": [
+            "47c7992f-f21f-4eab-83cd-0575f047ef4b",
+            "dd3f331b-c017-4cf0-a7bf-0216c333a1c3",
+            "6a3907d9-1a03-41d8-8b9a-04929839142b",
+            "ef0b82eb-9963-4e01-bcdd-0dd815872527",
+            "95c8ea17-7c3c-4e07-9009-665b7679a7f2",
+            "95e586ce-6bd0-4bce-9ff8-3f1459edb3a9"
+          ],
+          "pending": [],
+          "skipped": [],
+          "duration": 20018,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 10000
+        },
+        {
+          "uuid": "919d4629-d1aa-4a83-a15c-fd0a8ce80d90",
+          "title": "Patient Service - API Tests",
+          "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/patientService.test.js",
+          "file": "/tests/mocha/patientService.test.js",
+          "beforeHooks": [
+            {
+              "title": "\"before all\" hook in \"Patient Service - API Tests\"",
+              "fullTitle": "Patient Service - API Tests \"before all\" hook in \"Patient Service - API Tests\"",
+              "timedOut": false,
+              "duration": 21,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "// Create admin token for testing\ntoken = jwt.sign({ userId: 'mockUserId', role: 'admin' }, process.env.JWT_SECRET, { expiresIn: '1h' });\n\n// Create a test patient\nconst newPatient = {\n  firstName: 'John',\n  lastName: 'Doe',\n  dateOfBirth: '1990-01-01',\n  gender: 'Male',\n  address: {\n    street: '123 Main St',\n    city: 'City',\n    state: 'State',\n    zipCode: '12345',\n    country: 'Country'\n  },\n  contactInformation: {\n    phone: '1234567890',\n    email: 'john.doe@example.com'\n  },\n  emergencyContacts: [\n    {\n      name: 'Jane Doe',\n      relationship: 'Sister',\n      phone: '9876543210'\n    }\n  ],\n  registrationType: 'OPD',\n  department: 'Medicine',\n  currentComplaint: 'Headache'\n};\nchai.request(app)\n  .post('/api/patients/register')\n  .set('Authorization', `Bearer ${token}`)\n  .send(newPatient)\n  .end((err, res) => {\n    if (err) return done(err);\n    mockPatientID = res.body.patient.patientID || 'PT-2025-12345';\n    done();\n  });",
+              "err": {
+                "message": "TypeError: Cannot read properties of undefined (reading 'patientID')",
+                "estack": "TypeError: Cannot read properties of undefined (reading 'patientID')\n    at /Users/fiyi/Documents/Mediconnect-360/tests/mocha/patientService.test.js:58:42\n    at Request.callback (node_modules/chai-http/node_modules/superagent/lib/node/index.js:857:12)\n    at /Users/fiyi/Documents/Mediconnect-360/node_modules/chai-http/node_modules/superagent/lib/node/index.js:1070:18\n    at IncomingMessage.<anonymous> (node_modules/chai-http/node_modules/superagent/lib/node/parsers/json.js:21:7)\n    at IncomingMessage.emit (node:events:519:35)\n    at endReadableNT (node:internal/streams/readable:1696:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+                "diff": null
+              },
+              "uuid": "513e2053-a671-4e02-9ec7-4b69fa5ec5fc",
+              "parentUUID": "919d4629-d1aa-4a83-a15c-fd0a8ce80d90",
+              "isHook": true,
+              "skipped": false
+            }
+          ],
+          "afterHooks": [],
+          "tests": [],
+          "suites": [
+            {
+              "uuid": "9b41d8a2-d698-42b3-bbcf-1026bc645000",
+              "title": "POST /api/patients/register",
+              "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/patientService.test.js",
+              "file": "/tests/mocha/patientService.test.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should register a new patient successfully",
+                  "fullTitle": "Patient Service - API Tests POST /api/patients/register should register a new patient successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": null,
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "const newPatient = {\n  firstName: 'Jane',\n  lastName: 'Smith',\n  dateOfBirth: '1992-05-15',\n  gender: 'Female',\n  address: {\n    street: '456 Oak St',\n    city: 'New City',\n    state: 'New State',\n    zipCode: '54321',\n    country: 'Country'\n  },\n  contactInformation: {\n    phone: '5557654321',\n    email: 'jane.smith@example.com'\n  },\n  emergencyContacts: [\n    {\n      name: 'John Smith',\n      relationship: 'Brother',\n      phone: '5551234567'\n    }\n  ],\n  registrationType: 'IPD',\n  department: 'Surgery',\n  currentComplaint: 'Knee pain'\n};\nchai.request(app)\n  .post('/api/patients/register')\n  .set('Authorization', `Bearer ${token}`)\n  .send(newPatient)\n  .end((err, res) => {\n    expect(res).to.have.status(201);\n    expect(res.body).to.have.property('message').eql('Patient registered successfully');\n    expect(res.body.patient).to.have.property('patientID');\n    expect(res.body.patient).to.have.property('firstName').eql('Jane');\n    expect(res.body.patient).to.have.property('lastName').eql('Smith');\n    done();\n  });",
+                  "err": {},
+                  "uuid": "68b8d895-0498-4ff1-a069-6cfe03f5fed4",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "68b8d895-0498-4ff1-a069-6cfe03f5fed4"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 10000
+            },
+            {
+              "uuid": "341a860a-1838-4b03-90ba-eed16a751829",
+              "title": "GET /api/patients/:patientID",
+              "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/patientService.test.js",
+              "file": "/tests/mocha/patientService.test.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should retrieve patient details successfully",
+                  "fullTitle": "Patient Service - API Tests GET /api/patients/:patientID should retrieve patient details successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": null,
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "chai.request(app)\n  .get(`/api/patients/${mockPatientID}`)\n  .set('Authorization', `Bearer ${token}`)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body.patient).to.have.property('patientID', mockPatientID);\n    done();\n  });",
+                  "err": {},
+                  "uuid": "eb7ac3fc-9cf9-42df-995a-70ad16f1a5e0",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "eb7ac3fc-9cf9-42df-995a-70ad16f1a5e0"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 10000
+            },
+            {
+              "uuid": "4d37205a-2707-4050-88d0-09557f28a621",
+              "title": "PUT /api/patients/:patientID",
+              "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/patientService.test.js",
+              "file": "/tests/mocha/patientService.test.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should update patient information successfully",
+                  "fullTitle": "Patient Service - API Tests PUT /api/patients/:patientID should update patient information successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": null,
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "const updatedPatient = {\n  currentComplaint: 'Fever'\n};\nchai.request(app)\n  .put(`/api/patients/${mockPatientID}`)\n  .set('Authorization', `Bearer ${token}`)\n  .send(updatedPatient)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body.patient).to.have.property('currentComplaint').eql('Fever');\n    done();\n  });",
+                  "err": {},
+                  "uuid": "bb4af71f-9bda-4ca3-95e9-e9b7818519cf",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "bb4af71f-9bda-4ca3-95e9-e9b7818519cf"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 10000
+            },
+            {
+              "uuid": "a80988c9-5948-4dff-adbe-6df8ff51bcc0",
+              "title": "DELETE /api/patients/:patientID",
+              "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/patientService.test.js",
+              "file": "/tests/mocha/patientService.test.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should delete a patient record successfully",
+                  "fullTitle": "Patient Service - API Tests DELETE /api/patients/:patientID should delete a patient record successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": null,
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "chai.request(app)\n  .delete(`/api/patients/${mockPatientID}`)\n  .set('Authorization', `Bearer ${token}`)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body).to.have.property('message').eql('Patient record deleted successfully');\n    done();\n  });",
+                  "err": {},
+                  "uuid": "71ae6800-ebf2-4a0a-b9eb-56fcd7feda5c",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "71ae6800-ebf2-4a0a-b9eb-56fcd7feda5c"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 10000
+            }
+          ],
+          "passes": [],
+          "failures": [],
+          "pending": [],
+          "skipped": [],
+          "duration": 0,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 10000
+        },
+        {
+          "uuid": "89bac3e6-3727-43f6-ba68-a6f8de206612",
+          "title": "Referral Controller",
+          "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/referralController.test.js",
+          "file": "/tests/mocha/referralController.test.js",
+          "beforeHooks": [
+            {
+              "title": "\"before all\" hook for \"should create a new referral\"",
+              "fullTitle": "Referral Controller \"before all\" hook for \"should create a new referral\"",
+              "timedOut": false,
+              "duration": 0,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "User.create({\n  username: 'doctor1',\n  password: 'password',\n  role: 'Doctor'\n})\n.then(() => {\n  chai.request(app)\n    .post('/api/auth/login')\n    .send({\n      username: 'doctor1',\n      password: 'password',\n    })\n    .end((err, res) => {\n      token = res.body.token;\n      done();\n    });\n})\n.catch((err) => done(err));",
+              "err": {
+                "message": "TypeError: Cannot read properties of undefined (reading 'create')",
+                "estack": "TypeError: Cannot read properties of undefined (reading 'create')\n    at Context.<anonymous> (tests/mocha/referralController.test.js:20:10)\n    at process.processImmediate (node:internal/timers:511:21)",
+                "diff": null
+              },
+              "uuid": "952b11cd-9dc5-4317-9fe3-da632ecbae52",
+              "parentUUID": "89bac3e6-3727-43f6-ba68-a6f8de206612",
+              "isHook": true,
+              "skipped": false
+            },
+            {
+              "title": "\"before all\" hook",
+              "fullTitle": "Referral Controller \"before all\" hook",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "Referral.create({\n  patientId: 'patient123',\n  toService: 'Radiology',\n  toDepartment: 'Radiology Department',\n  reasonForReferral: 'X-ray needed',\n  clinicalInformation: 'Patient complaining of chest pain',\n  status: 'Pending',\n  referralDate: new Date(),\n})\n.then((referral) => {\n  referralId = referral.referralId;\n  done();\n})\n.catch((err) => done(err));",
+              "err": {},
+              "uuid": "35240923-3789-4b67-92b3-fbe722b46147",
+              "parentUUID": "89bac3e6-3727-43f6-ba68-a6f8de206612",
+              "isHook": true,
+              "skipped": false
+            }
+          ],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "should create a new referral",
+              "fullTitle": "Referral Controller should create a new referral",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "const referralData = {\n  patientId: 'patient123',\n  toService: 'Radiology',\n  toDepartment: 'Radiology Department',\n  reasonForReferral: 'X-ray needed',\n  clinicalInformation: 'Patient complaining of chest pain',\n};\nchai.request(app)\n  .post('/api/referrals')\n  .set('Authorization', `Bearer ${token}`)\n  .send(referralData)\n  .end((err, res) => {\n    expect(res).to.have.status(201);\n    expect(res.body.message).to.equal('Referral created successfully');\n    expect(res.body.referral).to.have.property('referralId');\n    done();\n  });",
+              "err": {},
+              "uuid": "566b9c4f-fb03-48f9-996a-5c8a538b16e6",
+              "parentUUID": "89bac3e6-3727-43f6-ba68-a6f8de206612",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should fetch all referrals for a patient",
+              "fullTitle": "Referral Controller should fetch all referrals for a patient",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .get('/api/referrals/patient123')\n  .set('Authorization', `Bearer ${token}`)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body).to.be.an('array');\n    done();\n  });",
+              "err": {},
+              "uuid": "08cb0c72-2a2c-41b5-80c8-ea1a27157e5c",
+              "parentUUID": "89bac3e6-3727-43f6-ba68-a6f8de206612",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should update referral status",
+              "fullTitle": "Referral Controller should update referral status",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .put(`/api/referrals/${referralId}/status`)\n  .set('Authorization', `Bearer ${token}`)\n  .send({ status: 'Accepted' })\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body.message).to.equal('Referral status updated successfully');\n    expect(res.body.referral.status).to.equal('Accepted');\n    done();\n  });",
+              "err": {},
+              "uuid": "b446424b-8b5b-491d-8b49-019f127b3112",
+              "parentUUID": "89bac3e6-3727-43f6-ba68-a6f8de206612",
+              "isHook": false,
+              "skipped": true
+            }
+          ],
+          "suites": [],
+          "passes": [],
+          "failures": [],
+          "pending": [],
+          "skipped": [
+            "566b9c4f-fb03-48f9-996a-5c8a538b16e6",
+            "08cb0c72-2a2c-41b5-80c8-ea1a27157e5c",
+            "b446424b-8b5b-491d-8b49-019f127b3112"
+          ],
+          "duration": 0,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 10000
+        },
+        {
+          "uuid": "bca7ec24-3725-4319-af3b-9e224b8cf15d",
+          "title": "Treatment Controller",
+          "fullFile": "/Users/fiyi/Documents/Mediconnect-360/tests/mocha/treatmentController.test.js",
+          "file": "/tests/mocha/treatmentController.test.js",
+          "beforeHooks": [
+            {
+              "title": "\"before all\" hook for \"should create a new treatment\"",
+              "fullTitle": "Treatment Controller \"before all\" hook for \"should create a new treatment\"",
+              "timedOut": false,
+              "duration": 0,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "User.create({\n  username: 'doctor1',\n  password: 'password',\n  role: 'Doctor'\n})\n.then(() => {\n  chai.request(app)\n    .post('/api/auth/login')\n    .send({\n      username: 'doctor1',\n      password: 'password',\n    })\n    .end((err, res) => {\n      token = res.body.token;\n      done();\n    });\n})\n.catch((err) => done(err));",
+              "err": {
+                "message": "TypeError: Cannot read properties of undefined (reading 'create')",
+                "estack": "TypeError: Cannot read properties of undefined (reading 'create')\n    at Context.<anonymous> (tests/mocha/treatmentController.test.js:20:10)\n    at process.processImmediate (node:internal/timers:511:21)",
+                "diff": null
+              },
+              "uuid": "f2e3b57c-a2c9-4414-94e5-9611507c3cb5",
+              "parentUUID": "bca7ec24-3725-4319-af3b-9e224b8cf15d",
+              "isHook": true,
+              "skipped": false
+            },
+            {
+              "title": "\"before all\" hook",
+              "fullTitle": "Treatment Controller \"before all\" hook",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "Treatment.create({\n  patientId: 'patient123',\n  diagnosis: 'Chest Pain',\n  treatmentPlan: 'Administer ECG and X-ray',\n  startDate: new Date(),\n  department: 'Cardiology',\n  status: 'Active',\n})\n.then((treatment) => {\n  treatmentId = treatment.treatmentId;\n  done();\n})\n.catch((err) => done(err));",
+              "err": {},
+              "uuid": "c267d629-4143-4466-8b7c-ca9721246a51",
+              "parentUUID": "bca7ec24-3725-4319-af3b-9e224b8cf15d",
+              "isHook": true,
+              "skipped": false
+            }
+          ],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "should create a new treatment",
+              "fullTitle": "Treatment Controller should create a new treatment",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "const treatmentData = {\n  patientId: 'patient123',\n  diagnosis: 'Chest Pain',\n  treatmentPlan: 'Administer ECG and X-ray',\n  startDate: new Date(),\n  department: 'Cardiology',\n};\nchai.request(app)\n  .post('/api/treatments')\n  .set('Authorization', `Bearer ${token}`)\n  .send(treatmentData)\n  .end((err, res) => {\n    expect(res).to.have.status(201);\n    expect(res.body.message).to.equal('Treatment created successfully');\n    expect(res.body.treatment).to.have.property('treatmentId');\n    done();\n  });",
+              "err": {},
+              "uuid": "cd621400-c95a-4eaa-926e-e169cfb8a88f",
+              "parentUUID": "bca7ec24-3725-4319-af3b-9e224b8cf15d",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should update treatment status",
+              "fullTitle": "Treatment Controller should update treatment status",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "chai.request(app)\n  .put(`/api/treatments/${treatmentId}/status`)\n  .set('Authorization', `Bearer ${token}`)\n  .send({ status: 'Completed' })\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body.message).to.equal('Treatment status updated successfully');\n    expect(res.body.treatment.status).to.equal('Completed');\n    done();\n  });",
+              "err": {},
+              "uuid": "d14360e1-702c-4d13-b113-5b52a6ff17a8",
+              "parentUUID": "bca7ec24-3725-4319-af3b-9e224b8cf15d",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should add vital signs to treatment",
+              "fullTitle": "Treatment Controller should add vital signs to treatment",
+              "timedOut": false,
+              "duration": 0,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "const vitalSigns = {\n  heartRate: 72,\n  bloodPressure: '120/80',\n  temperature: 36.5,\n};\nchai.request(app)\n  .post(`/api/treatments/${treatmentId}/vital-signs`)\n  .set('Authorization', `Bearer ${token}`)\n  .send(vitalSigns)\n  .end((err, res) => {\n    expect(res).to.have.status(200);\n    expect(res.body.message).to.equal('Vital signs added successfully');\n    expect(res.body.vitalSigns).to.include(vitalSigns);\n    done();\n  });",
+              "err": {},
+              "uuid": "cb5ab848-bc70-40f1-8770-b7501b1c68d5",
+              "parentUUID": "bca7ec24-3725-4319-af3b-9e224b8cf15d",
+              "isHook": false,
+              "skipped": true
+            }
+          ],
+          "suites": [],
+          "passes": [],
+          "failures": [],
+          "pending": [],
+          "skipped": [
+            "cd621400-c95a-4eaa-926e-e169cfb8a88f",
+            "d14360e1-702c-4d13-b113-5b52a6ff17a8",
+            "cb5ab848-bc70-40f1-8770-b7501b1c68d5"
+          ],
+          "duration": 0,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 10000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 10000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "11.1.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "7.1.3"
+    },
+    "marge": {
+      "options": {
+        "reportDir": "mochawesome-report",
+        "reportFilename": "mochawesome"
+      },
+      "version": "6.2.0"
+    }
+  }
+}
