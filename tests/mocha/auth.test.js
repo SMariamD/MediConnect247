@@ -120,6 +120,7 @@ describe('Auth Service', () => {
   });
 
   it('should not allow non-admin to register a user', (done) => {
+    // First register a normal user with doctor role
     chai.request(app)
       .post('/api/auth/register')
       .send({
@@ -127,10 +128,15 @@ describe('Auth Service', () => {
         password: 'Normal@123',
         email: 'normaluser@example.com',
         fullName: 'Normal User',
-        role: 'doctor',
+        role: 'doctor',  // Intentionally non-admin role
         department: 'Surgery',
       })
       .end((err, res) => {
+        // Expect this registration to succeed
+        expect(res).to.have.status(201);
+        expect(res.body).to.have.property('token');
+        
+        // Then try to use this non-admin user to register another user via admin endpoint
         chai.request(app)
           .post('/api/auth/admin/register')
           .set('Authorization', `Bearer ${res.body.token}`)
@@ -143,6 +149,7 @@ describe('Auth Service', () => {
             department: 'Surgery',
           })
           .end((err, res) => {
+            // This should fail with 401 since the token is from a non-admin user
             expect(res).to.have.status(401);
             expect(res.body).to.have.property('message');
             done();
