@@ -2,10 +2,14 @@ pipeline {
     agent any
     
     environment {
-        DOCKER_REGISTRY = "localhost:5001"
+        // Use your DockerHub username here
+        DOCKER_REGISTRY = "fiyicodes"
         AUTH_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-auth-service"
         PATIENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-patient-service"
         TREATMENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-treatment-service"
+        
+        // DockerHub credentials
+        DOCKERHUB_CREDENTIALS = credentials('dockerhub')
         
         // JIRA configuration - using the correct Jenkins JIRA site ID
         JIRA_SITE = "jiraintegration" 
@@ -64,17 +68,22 @@ pipeline {
         
         stage('Push Images') {
             steps {
-                echo "Skipping image push for now - would normally push:"
-                echo "  - ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                echo "  - ${PATIENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                echo "  - ${TREATMENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                // Uncomment these lines when you have a registry configured
-                // sh "docker push ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                // sh "docker push ${AUTH_SERVICE_IMAGE}:latest"
-                // sh "docker push ${PATIENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                // sh "docker push ${PATIENT_SERVICE_IMAGE}:latest"
-                // sh "docker push ${TREATMENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                // sh "docker push ${TREATMENT_SERVICE_IMAGE}:latest"
+                // Login to DockerHub
+                sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin'
+                
+                // Push images to DockerHub
+                sh "docker push ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                sh "docker push ${AUTH_SERVICE_IMAGE}:latest"
+                sh "docker push ${PATIENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                sh "docker push ${PATIENT_SERVICE_IMAGE}:latest"
+                sh "docker push ${TREATMENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                sh "docker push ${TREATMENT_SERVICE_IMAGE}:latest"
+            }
+            post {
+                always {
+                    // Log out from DockerHub
+                    sh 'docker logout'
+                }
             }
         }
         
