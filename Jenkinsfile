@@ -3,7 +3,7 @@ pipeline {
     
     environment {
         // Use your DockerHub username here
-        DOCKER_REGISTRY = "fiyicodes"
+        DOCKER_REGISTRY = "fso3000"
         AUTH_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-auth-service"
         PATIENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-patient-service"
         TREATMENT_SERVICE_IMAGE = "${DOCKER_REGISTRY}/mediconnect-treatment-service"
