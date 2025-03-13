@@ -1,9 +1,9 @@
-const chai = require('chai');
-const chaiHttp = require('chai-http');
-const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-const app = require('../../auth-service/src/server');
-const User = require('../../auth-service/src/models/User');
+import chai from 'chai';
+import chaiHttp from 'chai-http';
+import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import app from '../../auth-service/src/server.js';
+import User from '../../auth-service/src/models/User.js';
 
 chai.use(chaiHttp);
 const { expect } = chai;
