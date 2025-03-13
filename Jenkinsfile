@@ -60,7 +60,7 @@ pipeline {
         
         stage('Integration Testing with Mocha') {
             steps {
-                sh 'npm install mocha chai chai-http'
+                sh 'npm install mocha chai@4.3.7 chai-http@4.4.0 jsonwebtoken'
                 sh 'npm run test:mocha || true'
                 junit(testResults: 'mochawesome-report/mochawesome.xml', allowEmptyResults: true)
             }
