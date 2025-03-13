@@ -64,12 +64,17 @@ pipeline {
         
         stage('Push Images') {
             steps {
-                sh "docker push ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                sh "docker push ${AUTH_SERVICE_IMAGE}:latest"
-                sh "docker push ${PATIENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                sh "docker push ${PATIENT_SERVICE_IMAGE}:latest"
-                sh "docker push ${TREATMENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
-                sh "docker push ${TREATMENT_SERVICE_IMAGE}:latest"
+                echo "Skipping image push for now - would normally push:"
+                echo "  - ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                echo "  - ${PATIENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                echo "  - ${TREATMENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                // Uncomment these lines when you have a registry configured
+                // sh "docker push ${AUTH_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                // sh "docker push ${AUTH_SERVICE_IMAGE}:latest"
+                // sh "docker push ${PATIENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                // sh "docker push ${PATIENT_SERVICE_IMAGE}:latest"
+                // sh "docker push ${TREATMENT_SERVICE_IMAGE}:${BUILD_NUMBER}"
+                // sh "docker push ${TREATMENT_SERVICE_IMAGE}:latest"
             }
         }
         
