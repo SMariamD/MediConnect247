@@ -99,17 +99,12 @@ pipeline {
         success {
             echo 'Pipeline completed successfully!'
             script {
-                // Try to extract JIRA key from the most recent commit message
+                // Extract JIRA issue key using shell script instead of Groovy regex
                 def commitMessage = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
                 echo "Last commit message: ${commitMessage}"
                 
-                // Extract JIRA issue key from commit message - avoid storing matcher in variable
-                def issueKey = null
-                def commitMatches = (commitMessage =~ /([A-Z]+-[0-9]+)/)
-                if (commitMatches) {
-                    issueKey = commitMatches[0][0]
-                    commitMatches = null // Clear reference to avoid serialization issues
-                }
+                // Use grep to extract JIRA key pattern instead of regex matcher
+                def issueKey = sh(script: "echo '${commitMessage}' | grep -oE '[A-Z]+-[0-9]+' | head -1", returnStdout: true).trim()
                 
                 // If not found in commit message, try merged branch name
                 if (!issueKey) {
@@ -117,11 +112,8 @@ pipeline {
                     def mergeCommit = sh(script: 'git log --merges -1 --pretty=%s', returnStdout: true).trim()
                     echo "Last merge commit: ${mergeCommit}"
                     
-                    def mergeMatches = (mergeCommit =~ /([A-Z]+-[0-9]+)/)
-                    if (mergeMatches) {
-                        issueKey = mergeMatches[0][0]
-                        mergeMatches = null // Clear reference to avoid serialization issues
-                    }
+                    // Use grep again
+                    issueKey = sh(script: "echo '${mergeCommit}' | grep -oE '[A-Z]+-[0-9]+' | head -1", returnStdout: true).trim()
                 }
                 
                 // If still not found, try branch name as fallback
@@ -130,20 +122,14 @@ pipeline {
                     def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
                     echo "Branch name: ${branchName}"
                     
-                    def branchMatches = (branchName =~ /([A-Z]+-[0-9]+)/)
-                    if (branchMatches) {
-                        issueKey = branchMatches[0][0]
-                        branchMatches = null // Clear reference to avoid serialization issues
-                    }
+                    // Use grep again
+                    issueKey = sh(script: "echo '${branchName}' | grep -oE '[A-Z]+-[0-9]+' | head -1", returnStdout: true).trim()
                 }
                 
                 if (issueKey) {
                     echo "Found JIRA issue key: ${issueKey}"
                     // Working with JIRA API using available jiraComment method
                     jiraComment body: "Build #${BUILD_NUMBER} passed successfully. Docker images have been pushed and deployed.", issueKey: issueKey
-                    // Note: If this line causes issues, you may need to adjust or remove it
-                    // Temporarily commenting out transition to avoid build failures
-                    // jiraTransitionIssue idOrKey: issueKey, input: [transition: [id: '31']]  // Transition to 'In Testing'
                 } else {
                     echo "No JIRA issue key found in commit message, merge commit, or branch name"
                 }
@@ -152,17 +138,12 @@ pipeline {
         failure {
             echo 'Pipeline failed!'
             script {
-                // Try to extract JIRA key from the most recent commit message
+                // Extract JIRA issue key using shell script instead of Groovy regex
                 def commitMessage = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
                 echo "Last commit message: ${commitMessage}"
                 
-                // Extract JIRA issue key from commit message - avoid storing matcher in variable
-                def issueKey = null
-                def commitMatches = (commitMessage =~ /([A-Z]+-[0-9]+)/)
-                if (commitMatches) {
-                    issueKey = commitMatches[0][0]
-                    commitMatches = null // Clear reference to avoid serialization issues
-                }
+                // Use grep to extract JIRA key pattern instead of regex matcher
+                def issueKey = sh(script: "echo '${commitMessage}' | grep -oE '[A-Z]+-[0-9]+' | head -1 || true", returnStdout: true).trim()
                 
                 // If not found in commit message, try merged branch name
                 if (!issueKey) {
@@ -170,11 +151,8 @@ pipeline {
                     def mergeCommit = sh(script: 'git log --merges -1 --pretty=%s', returnStdout: true).trim()
                     echo "Last merge commit: ${mergeCommit}"
                     
-                    def mergeMatches = (mergeCommit =~ /([A-Z]+-[0-9]+)/)
-                    if (mergeMatches) {
-                        issueKey = mergeMatches[0][0]
-                        mergeMatches = null // Clear reference to avoid serialization issues
-                    }
+                    // Use grep again
+                    issueKey = sh(script: "echo '${mergeCommit}' | grep -oE '[A-Z]+-[0-9]+' | head -1 || true", returnStdout: true).trim()
                 }
                 
                 // If still not found, try branch name as fallback
@@ -183,11 +161,8 @@ pipeline {
                     def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
                     echo "Branch name: ${branchName}"
                     
-                    def branchMatches = (branchName =~ /([A-Z]+-[0-9]+)/)
-                    if (branchMatches) {
-                        issueKey = branchMatches[0][0]
-                        branchMatches = null // Clear reference to avoid serialization issues
-                    }
+                    // Use grep again
+                    issueKey = sh(script: "echo '${branchName}' | grep -oE '[A-Z]+-[0-9]+' | head -1 || true", returnStdout: true).trim()
                 }
                 
                 if (issueKey) {
