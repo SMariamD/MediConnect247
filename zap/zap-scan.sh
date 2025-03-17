@@ -21,18 +21,30 @@ docker pull ghcr.io/zaproxy/zaproxy:stable
 docker run --rm \
   --network=host \
   -v "$(pwd)/reports:/zap/wrk/:rw" \
-  -v "$(pwd)/zap-config.conf:/zap/wrk/zap-config.conf:ro" \
   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
   -t ${API_GATEWAY_URL} \
-  -c /zap/wrk/zap-config.conf \
   -r /zap/wrk/zap-report.html \
-  -I \
-  -z "-config replacer.full_list\(0\).description=auth1 \
+  -z "-config alertThreshold=Medium \
+      -config attackStrength=Medium \
+      -config replacer.full_list\(0\).description=auth1 \
       -config replacer.full_list\(0\).enabled=true \
       -config replacer.full_list\(0\).matchtype=REQ_HEADER \
       -config replacer.full_list\(0\).matchstr=Authorization \
       -config replacer.full_list\(0\).regex=false \
-      -config replacer.full_list\(0\).replacement=Bearer ${JWT_TOKEN}"
+      -config replacer.full_list\(0\).replacement=Bearer ${JWT_TOKEN} \
+      -config replacer.full_list\(1\).description=userId \
+      -config replacer.full_list\(1\).enabled=true \
+      -config replacer.full_list\(1\).matchtype=REQ_HEADER \
+      -config replacer.full_list\(1\).matchstr=x-user-id \
+      -config replacer.full_list\(1\).regex=false \
+      -config replacer.full_list\(1\).replacement=67c062af3929e239845f7517 \
+      -config replacer.full_list\(2\).description=userRole \
+      -config replacer.full_list\(2\).enabled=true \
+      -config replacer.full_list\(2\).matchtype=REQ_HEADER \
+      -config replacer.full_list\(2\).matchstr=x-user-role \
+      -config replacer.full_list\(2\).regex=false \
+      -config replacer.full_list\(2\).replacement=Clerk" \
+  -I
 
 # Set appropriate exit code
 exit_code=$?
