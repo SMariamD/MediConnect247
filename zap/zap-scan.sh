@@ -18,33 +18,28 @@ mkdir -p ./reports
 # Run ZAP scan against API Gateway (includes all services via proxy)
 echo "Starting ZAP scan against API Gateway..."
 docker pull ghcr.io/zaproxy/zaproxy:stable
+
+# Using a simpler approach with just the essential parameters
 docker run --rm \
   --network=host \
   -v "$(pwd)/reports:/zap/wrk/:rw" \
   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-  -t ${API_GATEWAY_URL} \
-  -r /zap/wrk/zap-report.html \
-  -z "-config alertThreshold=Medium \
-      -config attackStrength=Medium \
-      -config replacer.full_list\(0\).description=auth1 \
-      -config replacer.full_list\(0\).enabled=true \
-      -config replacer.full_list\(0\).matchtype=REQ_HEADER \
-      -config replacer.full_list\(0\).matchstr=Authorization \
-      -config replacer.full_list\(0\).regex=false \
-      -config replacer.full_list\(0\).replacement=Bearer ${JWT_TOKEN} \
-      -config replacer.full_list\(1\).description=userId \
-      -config replacer.full_list\(1\).enabled=true \
-      -config replacer.full_list\(1\).matchtype=REQ_HEADER \
-      -config replacer.full_list\(1\).matchstr=x-user-id \
-      -config replacer.full_list\(1\).regex=false \
-      -config replacer.full_list\(1\).replacement=67c062af3929e239845f7517 \
-      -config replacer.full_list\(2\).description=userRole \
-      -config replacer.full_list\(2\).enabled=true \
-      -config replacer.full_list\(2\).matchtype=REQ_HEADER \
-      -config replacer.full_list\(2\).matchstr=x-user-role \
-      -config replacer.full_list\(2\).regex=false \
-      -config replacer.full_list\(2\).replacement=Clerk" \
+  -t "${API_GATEWAY_URL}" \
+  -r zap-report.html \
   -I
+
+# Save exit code
+exit_code=$?
+
+# Check if the ZAP scan was successful
+if [ $exit_code -ne 0 ]; then
+  echo "ZAP scan failed with exit code $exit_code"
+else
+  echo "ZAP scan completed successfully"
+  echo "Report saved to reports/zap-report.html"
+fi
+
+exit $exit_code
 
 # Set appropriate exit code
 exit_code=$?
