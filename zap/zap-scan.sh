@@ -38,16 +38,32 @@ if ! curl -s --head --fail ${API_GATEWAY_URL} > /dev/null; then
   exit 1
 fi
 
+# Get the host IP address (for accessing from Docker container)
+HOST_IP=$(ifconfig | grep -A 1 'en0' | tail -1 | awk '{print $2}')
+if [ -z "$HOST_IP" ]; then
+  HOST_IP=$(hostname -I | awk '{print $1}')
+fi
+
+if [ -z "$HOST_IP" ]; then
+  HOST_IP="host.docker.internal"
+  echo "Could not determine host IP, using Docker's host.docker.internal"
+fi
+
+echo "Using host IP: $HOST_IP"
+
+# Update URL to use the host IP instead of localhost
+API_GATEWAY_HOST_URL="http://${HOST_IP}:4010"
+
 # Run ZAP scan against the mock API
-echo "Starting ZAP scan against Mock API Gateway..."
+echo "Starting ZAP scan against Mock API Gateway at ${API_GATEWAY_HOST_URL}..."
 docker pull ghcr.io/zaproxy/zaproxy:stable
 
-# Using a simpler approach with just the essential parameters
+# Using Docker with host mapping
 docker run --rm \
-  --network=host \
   -v "$(pwd)/reports:/zap/wrk/:rw" \
+  --add-host="host.docker.internal:host-gateway" \
   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-  -t "${API_GATEWAY_URL}" \
+  -t "${API_GATEWAY_HOST_URL}" \
   -r zap-report.html \
   -I \
   -j \
