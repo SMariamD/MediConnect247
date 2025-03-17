@@ -7,4 +7,5 @@ services:
     command: ["/zap/zap-baseline.py", "-t", "http://host.docker.internal:4010", "-r", "zap-report.html", "-I"]
     volumes:
       - ./reports:/zap/wrk:rw
-    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
