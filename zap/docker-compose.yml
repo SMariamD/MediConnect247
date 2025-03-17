@@ -2,22 +2,12 @@ version: '3'
 
 services:
   zap:
-    image: owasp/zap2docker-stable
+    image: ghcr.io/zaproxy/zaproxy:stable
     container_name: zap-scanner
-    command: ["zap-baseline.py", "-t", "http://host.docker.internal:4010", "-r", "/zap/wrk/zap-report.html", "-I", "-c", "/zap/wrk/zap-config.conf"]
+    command: ["/zap/zap-baseline.py", "-t", "http://host.docker.internal:4010", "-c", "/zap/wrk/zap-config.conf", "-r", "/zap/wrk/zap-report.html", "-I"]
     volumes:
       - ./reports:/zap/wrk:rw
       - ./zap-config.conf:/zap/wrk/zap-config.conf:ro
-    networks:
-      - zap-network
-    depends_on:
-      - zap-test-target
-
-  # This is a small proxy service to help with network routing
-  zap-test-target:
-    image: alpine/socat
-    container_name: zap-test-target
-    command: tcp-listen:4010,fork,reuseaddr tcp-connect:host.docker.internal:4010
     networks:
       - zap-network
 

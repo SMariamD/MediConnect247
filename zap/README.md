@@ -14,20 +14,70 @@ This directory contains the configuration and scripts required for running OWASP
 To run a ZAP scan manually:
 
 ```bash
-cd /Users/fiyi/Documents/Mediconnect-360/zap
+# Navigate to the zap directory
+cd zap
+
+# Ensure you have access to the Docker image
+docker pull ghcr.io/zaproxy/zaproxy:stable
+
+# Run the scan script
+chmod +x ./zap-scan.sh
 ./zap-scan.sh
 ```
 
 Or, using Docker Compose directly:
 
 ```bash
-cd /Users/fiyi/Documents/Mediconnect-360/zap
+cd zap
 docker-compose up --exit-code-from zap
 ```
+
+## Configuration
+
+The scanning configuration is controlled by `zap-config.conf`, which includes:
+
+- Alert thresholds (Low, Medium, High)
+- URL exclusion patterns
+- Authentication settings
+- Target microservices
+
+The scanner is configured to target the MediConnect-360 services using their exposed ports:
+
+- API Gateway: 4010
+- Auth Service: 4011
+- User Service: 4012
+- Referral Service: 4013
+- Patient Service: 4014
 
 ## Reports
 
 Scan reports are saved to the `reports` directory in HTML format. These reports are also published as part of the Jenkins build artifacts.
+
+## Interpreting Results
+
+ZAP scans will return the following exit codes:
+
+- `0`: No issues found
+- `1`: Scan failed to run correctly
+- `2`: Vulnerabilities found (Jenkins will mark the build as unstable)
+
+Common alerts you might see include:
+
+- Cross-Site Scripting (XSS)
+- SQL Injection
+- Insecure JWT implementation
+- Missing security headers
+- CORS misconfiguration
+
+## Jenkins Integration
+
+The ZAP scan runs as part of the Jenkins pipeline after the application deployment stage. The pipeline will:
+
+1. Create the reports directory
+2. Wait for services to be fully up
+3. Run the ZAP scan against all microservices
+4. Publish the HTML report as a build artifact
+5. Mark the build as unstable if vulnerabilities are found
 
 ## Configuration
 

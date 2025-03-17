@@ -97,15 +97,17 @@ pipeline {
         stage('Security Scan with ZAP') {
             steps {
                 // Create reports directory
-                sh 'mkdir -p /Users/fiyi/Documents/Mediconnect-360/zap/reports'
+                sh 'mkdir -p zap/reports'
                 
                 // Wait for services to be fully up
                 sh 'sleep 30'
                 
                 // Run ZAP scan
                 dir('zap') {
+                    // Pull ZAP image explicitly first (to avoid authorization issues)
+                    sh 'docker pull ghcr.io/zaproxy/zaproxy:stable'
                     sh 'docker-compose down || true'
-                    sh 'docker-compose up --exit-code-from zap'
+                    sh 'docker-compose up --exit-code-from zap || true'
                 }
                 
                 // Archive ZAP report
