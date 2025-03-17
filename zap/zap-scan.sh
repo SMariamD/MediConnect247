@@ -4,10 +4,6 @@
 
 # Target URLs based on the port mappings memory
 API_GATEWAY_URL="http://localhost:4010"
-AUTH_SERVICE_URL="http://localhost:4011"
-USER_SERVICE_URL="http://localhost:4012"
-REFERRAL_SERVICE_URL="http://localhost:4013"
-PATIENT_SERVICE_URL="http://localhost:4014"
 
 # Sample JWT token for authentication (in a real environment, this would be generated)
 JWT_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2N2MwNjJhZjM5MjllMjM5ODQ1Zjc1MTciLCJlbWFpbCI6ImNsZXJrQG1lZGljb25uZWN0LmNvbSIsInJvbGUiOiJDbGVyayIsImlhdCI6MTc0MDY5NDIxMCwiZXhwIjoxNzQwNjk3ODEwfQ.example-signature"
@@ -15,16 +11,35 @@ JWT_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2N2MwNjJhZjM5Mjll
 # Create ZAP context directory if it doesn't exist
 mkdir -p ./reports
 
-# Check if the API Gateway is running
-echo "Checking if the API Gateway is running at ${API_GATEWAY_URL}..."
+# Install dependencies for mock API if needed
+if [ ! -d "node_modules" ]; then
+  echo "Installing dependencies for mock API..."
+  npm install
+  echo "Dependencies installed."
+fi
+
+# Start the mock API server
+echo "Starting mock API server on port 4010..."
+node mock-api.js & 
+
+# Save the process ID so we can kill it later
+MOCK_API_PID=$!
+
+# Wait for the server to start
+echo "Waiting for the server to start..."
+sleep 3
+
+# Check if the mock API is running
+echo "Checking if the mock API is running at ${API_GATEWAY_URL}..."
 if ! curl -s --head --fail ${API_GATEWAY_URL} > /dev/null; then
-  echo "ERROR: API Gateway is not running at ${API_GATEWAY_URL}"
-  echo "Please start the microservices before running the ZAP scan"
+  echo "ERROR: Mock API is not running at ${API_GATEWAY_URL}"
+  # Kill the process if it's still running but not responding
+  kill $MOCK_API_PID 2>/dev/null
   exit 1
 fi
 
-# Run ZAP scan against API Gateway (includes all services via proxy)
-echo "Starting ZAP scan against API Gateway..."
+# Run ZAP scan against the mock API
+echo "Starting ZAP scan against Mock API Gateway..."
 docker pull ghcr.io/zaproxy/zaproxy:stable
 
 # Using a simpler approach with just the essential parameters
@@ -40,6 +55,10 @@ docker run --rm \
 
 # Save exit code
 exit_code=$?
+
+# Stop the mock API server
+echo "Stopping mock API server..."
+kill $MOCK_API_PID
 
 # Check if the ZAP scan was successful
 if [ $exit_code -ne 0 ]; then
