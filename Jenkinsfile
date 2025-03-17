@@ -93,6 +93,44 @@ pipeline {
                 sh 'docker-compose up -d'
             }
         }
+        
+        stage('Security Scan with ZAP') {
+            steps {
+                // Create reports directory
+                sh 'mkdir -p /Users/fiyi/Documents/Mediconnect-360/zap/reports'
+                
+                // Wait for services to be fully up
+                sh 'sleep 30'
+                
+                // Run ZAP scan
+                dir('zap') {
+                    sh 'docker-compose down || true'
+                    sh 'docker-compose up --exit-code-from zap'
+                }
+                
+                // Archive ZAP report
+                publishHTML([
+                    allowMissing: true,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'zap/reports',
+                    reportFiles: 'zap-report.html',
+                    reportName: 'ZAP Security Report',
+                    reportTitles: 'ZAP Security Report'
+                ])
+            }
+            post {
+                always {
+                    // Clean up ZAP containers
+                    dir('zap') {
+                        sh 'docker-compose down || true'
+                    }
+                }
+                unstable {
+                    echo 'Security vulnerabilities were found!'
+                }
+            }
+        }
     }
     
     post {
