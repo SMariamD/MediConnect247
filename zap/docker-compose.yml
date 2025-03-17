@@ -27,3 +27,13 @@ services:
       - ./reports:/zap/wrk:rw
     extra_hosts:
       - "host.docker.internal:host-gateway"
+  
+  # Main ZAP service that runs all scans sequentially for Jenkins integration
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    container_name: zap-scanner-all
+    command: ["/bin/sh", "-c", "/zap/zap-baseline.py -t http://host.docker.internal:4011 -r zap-auth-report.html -I && /zap/zap-baseline.py -t http://host.docker.internal:4014 -r zap-patient-report.html -I && /zap/zap-baseline.py -t http://host.docker.internal:4013 -r zap-treatment-report.html -I && cp *.html /zap/wrk/ && echo 'All scans completed'"]
+    volumes:
+      - ./reports:/zap/wrk:rw
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

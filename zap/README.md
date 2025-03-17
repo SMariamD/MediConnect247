@@ -9,6 +9,14 @@ This directory contains the configuration and scripts required for running OWASP
 - `zap-scan.sh` - Script for running ZAP scans manually
 - `report-template.html` - Custom HTML template for ZAP reports
 
+## Jenkins Integration
+
+The ZAP scanning has been integrated into the Jenkins pipeline via:
+
+1. A main `zap` service in `docker-compose.yml` that runs all individual scans sequentially
+2. Updated Jenkinsfile to publish multiple HTML reports for each microservice
+3. Consistent usage of host.docker.internal to access services from within the ZAP container
+
 ## Running Manually
 
 To run a ZAP scan manually:

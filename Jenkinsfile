@@ -110,15 +110,15 @@ pipeline {
                     sh 'docker-compose up --exit-code-from zap || true'
                 }
                 
-                // Archive ZAP report
+                // Archive ZAP reports
                 publishHTML([
                     allowMissing: true,
                     alwaysLinkToLastBuild: true,
                     keepAll: true,
                     reportDir: 'zap/reports',
-                    reportFiles: 'zap-report.html',
-                    reportName: 'ZAP Security Report',
-                    reportTitles: 'ZAP Security Report'
+                    reportFiles: 'zap-auth-report.html,zap-patient-report.html,zap-treatment-report.html',
+                    reportName: 'ZAP Security Reports',
+                    reportTitles: 'Auth Service,Patient Service,Treatment Service'
                 ])
             }
             post {
