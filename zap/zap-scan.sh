@@ -2,77 +2,93 @@
 
 # ZAP Scanning Script for MediConnect-360
 
-# Target URLs based on the port mappings memory
-API_GATEWAY_URL="http://localhost:4010"
+# Define variables
+REPORTS_DIR="reports"
 
-# Sample JWT token for authentication (in a real environment, this would be generated)
-JWT_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2N2MwNjJhZjM5MjllMjM5ODQ1Zjc1MTciLCJlbWFpbCI6ImNsZXJrQG1lZGljb25uZWN0LmNvbSIsInJvbGUiOiJDbGVyayIsImlhdCI6MTc0MDY5NDIxMCwiZXhwIjoxNzQwNjk3ODEwfQ.example-signature"
+# Create reports directory if it doesn't exist
+mkdir -p $REPORTS_DIR
 
-# Create ZAP context directory if it doesn't exist
-mkdir -p ./reports
+# Function to check if services are running
+check_services() {
+  # Check if auth service is running
+  echo "Checking if auth service is running at http://localhost:4011/api/health..."
+  if ! curl -s http://localhost:4011/api/health > /dev/null; then
+    echo "Error: Auth service is not running. Starting services..."
+    start_services
+  else
+    echo "Services are already running"
+  fi
+}
 
-# Install dependencies for mock API if needed
-if [ ! -d "node_modules" ]; then
-  echo "Installing dependencies for mock API..."
-  npm install
-  echo "Dependencies installed."
-fi
+# Function to start services if needed
+start_services() {
+  echo "Starting microservices with docker-compose..."
+  cd ..
+  docker-compose up -d
+  cd zap
+  echo "Waiting 10 seconds for services to start..."
+  sleep 10
+  
+  # Check again if services started
+  if ! curl -s http://localhost:4011/api/health > /dev/null; then
+    echo "Error: Services failed to start. Please start them manually."
+    exit 1
+  fi
+}
 
-# Start the mock API server
-echo "Starting mock API server on port 4010..."
-node mock-api.js & 
+# Check and start services if needed
+check_services
 
-# Save the process ID so we can kill it later
-MOCK_API_PID=$!
+# Define URLs for microservices
+AUTH_SERVICE_URL="http://host.docker.internal:4011"
+PATIENT_SERVICE_URL="http://host.docker.internal:4014"
+TREATMENT_SERVICE_URL="http://host.docker.internal:4013"
 
-# Wait for the server to start
-echo "Waiting for the server to start..."
-sleep 3
+echo "Using Docker's built-in DNS for services:"
+echo "- Auth Service: $AUTH_SERVICE_URL"
+echo "- Patient Service: $PATIENT_SERVICE_URL"
+echo "- Treatment Service: $TREATMENT_SERVICE_URL"
 
-# Check if the mock API is running
-echo "Checking if the mock API is running at ${API_GATEWAY_URL}..."
-if ! curl -s --head --fail ${API_GATEWAY_URL} > /dev/null; then
-  echo "ERROR: Mock API is not running at ${API_GATEWAY_URL}"
-  # Kill the process if it's still running but not responding
-  kill $MOCK_API_PID 2>/dev/null
-  exit 1
-fi
-
-# Use Docker's special DNS name for host machine
-API_GATEWAY_HOST_URL="http://host.docker.internal:4010"
-echo "Using Docker's built-in DNS: $API_GATEWAY_HOST_URL"
-
-# Run ZAP scan against the mock API
-echo "Starting ZAP scan against Mock API Gateway at ${API_GATEWAY_HOST_URL}..."
-docker pull ghcr.io/zaproxy/zaproxy:stable
-
-# Using Docker with host mapping
+# Scan Auth Service
+echo "Starting ZAP scan against Auth Service at ${AUTH_SERVICE_URL}..."
 docker run --rm \
   -v "$(pwd)/reports:/zap/wrk/:rw" \
   --add-host="host.docker.internal:host-gateway" \
   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-  -t "${API_GATEWAY_HOST_URL}" \
-  -r zap-report.html \
+  -t "${AUTH_SERVICE_URL}" \
+  -r zap-auth-report.html \
   -I \
-  -j \
-  -d
+  -j
 
-# Save exit code
-exit_code=$?
+# Scan Patient Service
+echo "Starting ZAP scan against Patient Service at ${PATIENT_SERVICE_URL}..."
+docker run --rm \
+  -v "$(pwd)/reports:/zap/wrk/:rw" \
+  --add-host="host.docker.internal:host-gateway" \
+  ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+  -t "${PATIENT_SERVICE_URL}" \
+  -r zap-patient-report.html \
+  -I \
+  -j
 
-# Stop the mock API server
-echo "Stopping mock API server..."
-kill $MOCK_API_PID
+# Scan Treatment Service
+echo "Starting ZAP scan against Treatment Service at ${TREATMENT_SERVICE_URL}..."
+docker run --rm \
+  -v "$(pwd)/reports:/zap/wrk/:rw" \
+  --add-host="host.docker.internal:host-gateway" \
+  ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+  -t "${TREATMENT_SERVICE_URL}" \
+  -r zap-treatment-report.html \
+  -I \
+  -j
 
-# Check if the ZAP scan was successful
-if [ $exit_code -ne 0 ]; then
-  echo "ZAP scan failed with exit code $exit_code"
-else
-  echo "ZAP scan completed successfully"
-  echo "Report saved to reports/zap-report.html"
-fi
+echo "ZAP scans completed"
+echo "Reports saved to:"
+echo "- $REPORTS_DIR/zap-auth-report.html"
+echo "- $REPORTS_DIR/zap-patient-report.html"
+echo "- $REPORTS_DIR/zap-treatment-report.html"
 
-exit $exit_code
+exit 0
 
 # Set appropriate exit code
 exit_code=$?

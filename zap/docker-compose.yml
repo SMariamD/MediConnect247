@@ -1,10 +1,28 @@
 version: '3'
 
 services:
-  zap:
+  zap-auth-scan:
     image: ghcr.io/zaproxy/zaproxy:stable
-    container_name: zap-scanner
-    command: ["/zap/zap-baseline.py", "-t", "http://host.docker.internal:4010", "-r", "zap-report.html", "-I"]
+    container_name: zap-scanner-auth
+    command: ["/zap/zap-baseline.py", "-t", "http://host.docker.internal:4011", "-r", "zap-auth-report.html", "-I"]
+    volumes:
+      - ./reports:/zap/wrk:rw
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  zap-patient-scan:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    container_name: zap-scanner-patient
+    command: ["/zap/zap-baseline.py", "-t", "http://host.docker.internal:4014", "-r", "zap-patient-report.html", "-I"]
+    volumes:
+      - ./reports:/zap/wrk:rw
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      
+  zap-treatment-scan:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    container_name: zap-scanner-treatment
+    command: ["/zap/zap-baseline.py", "-t", "http://host.docker.internal:4013", "-r", "zap-treatment-report.html", "-I"]
     volumes:
       - ./reports:/zap/wrk:rw
     extra_hosts:

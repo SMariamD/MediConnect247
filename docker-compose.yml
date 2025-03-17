@@ -4,7 +4,7 @@ services:
   auth-service:
     build: ./auth-service
     ports:
-      - "3001:3001"
+      - "4011:3001"
     environment:
       - PORT=3001
       - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
@@ -17,9 +17,9 @@ services:
   patient-service:
     build: ./patient-service
     ports:
-      - "3002:3002"
+      - "4014:3004"
     environment:
-      - PORT=3002
+      - PORT=3004
       - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
       - JWT_SECRET=mediconnect360_secret_key_2025
       - AUTH_SERVICE_URL=http://auth-service:3001
@@ -33,7 +33,7 @@ services:
   treatment-service:
     build: ./treatment-service
     ports:
-      - "3003:3003"
+      - "4013:3003"
     environment:
       - PORT=3003
       - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
