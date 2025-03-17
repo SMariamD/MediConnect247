@@ -15,6 +15,14 @@ JWT_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2N2MwNjJhZjM5Mjll
 # Create ZAP context directory if it doesn't exist
 mkdir -p ./reports
 
+# Check if the API Gateway is running
+echo "Checking if the API Gateway is running at ${API_GATEWAY_URL}..."
+if ! curl -s --head --fail ${API_GATEWAY_URL} > /dev/null; then
+  echo "ERROR: API Gateway is not running at ${API_GATEWAY_URL}"
+  echo "Please start the microservices before running the ZAP scan"
+  exit 1
+fi
+
 # Run ZAP scan against API Gateway (includes all services via proxy)
 echo "Starting ZAP scan against API Gateway..."
 docker pull ghcr.io/zaproxy/zaproxy:stable
@@ -26,7 +34,9 @@ docker run --rm \
   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
   -t "${API_GATEWAY_URL}" \
   -r zap-report.html \
-  -I
+  -I \
+  -j \
+  -d
 
 # Save exit code
 exit_code=$?
