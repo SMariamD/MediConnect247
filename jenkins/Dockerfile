@@ -4,7 +4,7 @@ USER root
 
 # Install necessary packages
 RUN apt-get update && \
-    apt-get install -y curl gnupg2 && \
+    apt-get install -y curl gnupg2 unzip wget default-jdk && \
     apt-get clean
 
 # Install Node.js
@@ -26,5 +26,16 @@ RUN curl -L "https://github.com/docker/compose/releases/download/v2.23.0/docker-
     chmod +x /usr/local/bin/docker-compose && \
     ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose && \
     docker-compose --version
+
+# Install SonarScanner
+RUN mkdir -p /opt/sonarscanner && \
+    wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -O /tmp/sonar-scanner.zip && \
+    unzip /tmp/sonar-scanner.zip -d /opt/sonarscanner && \
+    rm /tmp/sonar-scanner.zip && \
+    ln -s /opt/sonarscanner/sonar-scanner-4.8.0.2856-linux/bin/sonar-scanner /usr/local/bin/sonar-scanner && \
+    chmod +x /usr/local/bin/sonar-scanner
+
+# Install global npm packages for Mocha and SonarQube
+RUN npm install -g mocha mochawesome nyc mocha-sonarqube-reporter
 
 USER jenkins

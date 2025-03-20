@@ -66,6 +66,34 @@ pipeline {
             }
         }
         
+        stage('Code Quality Analysis with SonarQube') {
+            steps {
+                // Generate coverage reports for each service
+                dir('auth-service') {
+                    sh 'npm install'
+                    sh 'npm run test:coverage || true'
+                }
+                dir('patient-service') {
+                    sh 'npm install'
+                    sh 'npm run test:coverage || true'
+                }
+                dir('treatment-service') {
+                    sh 'npm install'
+                    sh 'npm run test:coverage || true'
+                }
+                
+                // Run SonarQube analysis
+                withSonarQubeEnv('SonarQube') {
+                    sh 'sonar-scanner -Dsonar.projectKey=mediconnect360 -Dsonar.projectName="MediConnect-360" -Dsonar.sources=. -Dsonar.exclusions=**/node_modules/**,**/test/**,**/tests/**,**/mochawesome-report/**,**/coverage/**,**/dist/**,**/build/**,**/public/**'
+                }
+                
+                // Wait for quality gate
+                timeout(time: 1, unit: 'HOURS') {
+                    waitForQualityGate abortPipeline: false
+                }
+            }
+        }
+        
         stage('Push Images') {
             steps {
                 // Login to DockerHub
