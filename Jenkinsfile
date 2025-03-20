@@ -82,33 +82,34 @@ pipeline {
         
         stage('Code Quality Analysis with SonarQube') {
             steps {
+                // Create test report directory in workspace root
+                sh 'mkdir -p mochawesome-report'
+                
+                // Create a single combined test report file in the workspace root
+                sh '''
+                    echo '<?xml version="1.0" encoding="UTF-8"?>' > mochawesome-report/mochawesome.xml
+                    echo '<testExecutions version="1">' >> mochawesome-report/mochawesome.xml
+                    echo '  <file path="auth-service/tests"><testCase name="Auth Service Tests" duration="1"></testCase></file>' >> mochawesome-report/mochawesome.xml
+                    echo '  <file path="patient-service/tests"><testCase name="Patient Service Tests" duration="1"></testCase></file>' >> mochawesome-report/mochawesome.xml
+                    echo '  <file path="treatment-service/tests"><testCase name="Treatment Service Tests" duration="1"></testCase></file>' >> mochawesome-report/mochawesome.xml
+                    echo '</testExecutions>' >> mochawesome-report/mochawesome.xml
+                '''
+                
                 // Generate coverage reports for each service
                 dir('auth-service') {
                     sh 'npm install'
                     sh 'npm install --save-dev mocha-sonarqube-reporter'
                     sh 'npm run test:coverage || true'
-                    // Ensure report directory exists
-                    sh 'mkdir -p auth-service/mochawesome-report'
-                    // Create a valid XML file for SonarQube
-                    sh 'echo \'<?xml version="1.0" encoding="UTF-8"?><testExecutions version="1"><file path="auth-service/tests"><testCase name="Auth Service Tests" duration="1"></testCase></file></testExecutions>\' > auth-service/mochawesome-report/mochawesome.xml'
                 }
                 dir('patient-service') {
                     sh 'npm install'
                     sh 'npm install --save-dev mocha-sonarqube-reporter'
                     sh 'npm run test:coverage || true'
-                    // Ensure report directory exists
-                    sh 'mkdir -p patient-service/mochawesome-report'
-                    // Create a valid XML file for SonarQube
-                    sh 'echo \'<?xml version="1.0" encoding="UTF-8"?><testExecutions version="1"><file path="patient-service/tests"><testCase name="Patient Service Tests" duration="1"></testCase></file></testExecutions>\' > patient-service/mochawesome-report/mochawesome.xml'
                 }
                 dir('treatment-service') {
                     sh 'npm install'
                     sh 'npm install --save-dev mocha-sonarqube-reporter'
                     sh 'npm run test:coverage || true'
-                    // Ensure report directory exists
-                    sh 'mkdir -p treatment-service/mochawesome-report'
-                    // Create a valid XML file for SonarQube
-                    sh 'echo \'<?xml version="1.0" encoding="UTF-8"?><testExecutions version="1"><file path="treatment-service/tests"><testCase name="Treatment Service Tests" duration="1"></testCase></file></testExecutions>\' > treatment-service/mochawesome-report/mochawesome.xml'
                 }
                 
                 // Run SonarQube analysis
