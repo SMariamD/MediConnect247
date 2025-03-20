@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const patientRoutes = require('./routes/patientRoutes');
+const healthRoutes = require('./routes/healthRoutes');
 
 // Create Express app
 const app = express();
@@ -34,10 +35,8 @@ if (process.env.NODE_ENV !== 'test') {
 // Routes
 app.use('/api/patients', patientRoutes);
 
-// Health check endpoint
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'Patient service is running' });
-});
+// Health monitoring routes
+app.use('/health', healthRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

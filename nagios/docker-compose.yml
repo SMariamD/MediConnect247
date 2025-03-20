@@ -1,0 +1,23 @@
+version: '3'
+
+services:
+  nagiosxi:
+    image: tgoetheyn/docker-nagiosxi
+    container_name: nagiosxi
+    ports:
+      - "9090:80"  # Using 9090 to avoid conflicts with other services
+      - "5666:5666"  # NRPE port
+      - "5667:5667"  # NSCA port
+    volumes:
+      - nagios-data:/usr/local/nagiosxi
+    restart: unless-stopped
+    networks:
+      - mediconnect-network
+
+networks:
+  mediconnect-network:
+    external: true  # This connects to your existing network
+
+volumes:
+  nagios-data:
+    driver: local
