@@ -84,7 +84,7 @@ pipeline {
                 
                 // Run SonarQube analysis
                 withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner -Dsonar.projectKey=mediconnect360 -Dsonar.projectName="MediConnect-360" -Dsonar.sources=. -Dsonar.exclusions=**/node_modules/**,**/test/**,**/tests/**,**/mochawesome-report/**,**/coverage/**,**/dist/**,**/build/**,**/public/**'
+                    sh 'sonar-scanner'
                 }
                 
                 // Wait for quality gate
