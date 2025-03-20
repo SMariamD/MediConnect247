@@ -60,8 +60,18 @@ pipeline {
         
         stage('Integration Testing with Mocha') {
             steps {
-                sh 'npm install mocha chai@4.3.7 chai-http@4.4.0 jsonwebtoken mongodb-memory-server mongoose'
+                sh 'npm install mocha chai@4.3.7 chai-http@4.4.0 jsonwebtoken mongodb-memory-server mongoose json-to-sonarqube-generic-test-report'
                 sh 'npm run test:mocha || true'
+                // Convert mochawesome JSON to SonarQube XML format
+                sh '''
+                    if [ -f "mochawesome-report/mochawesome.json" ]; then
+                        npx json-to-sonarqube-generic-test-report -i mochawesome-report/mochawesome.json -o mochawesome-report/mochawesome.xml
+                        echo "Converted mochawesome JSON to SonarQube XML format"
+                    else
+                        echo "mochawesome.json not found, skipping conversion"
+                        touch mochawesome-report/mochawesome.xml
+                    fi
+                '''
                 junit(testResults: 'mochawesome-report/mochawesome.xml', allowEmptyResults: true)
             }
         }
@@ -71,15 +81,30 @@ pipeline {
                 // Generate coverage reports for each service
                 dir('auth-service') {
                     sh 'npm install'
+                    sh 'npm install --save-dev json-to-sonarqube-generic-test-report'
                     sh 'npm run test:coverage || true'
+                    // Ensure report directory exists
+                    sh 'mkdir -p auth-service/mochawesome-report'
+                    // Create an empty XML file if none exists (prevents SonarQube from failing)
+                    sh 'touch auth-service/mochawesome-report/mochawesome.xml'
                 }
                 dir('patient-service') {
                     sh 'npm install'
+                    sh 'npm install --save-dev json-to-sonarqube-generic-test-report'
                     sh 'npm run test:coverage || true'
+                    // Ensure report directory exists
+                    sh 'mkdir -p patient-service/mochawesome-report'
+                    // Create an empty XML file if none exists (prevents SonarQube from failing)
+                    sh 'touch patient-service/mochawesome-report/mochawesome.xml'
                 }
                 dir('treatment-service') {
                     sh 'npm install'
+                    sh 'npm install --save-dev json-to-sonarqube-generic-test-report'
                     sh 'npm run test:coverage || true'
+                    // Ensure report directory exists
+                    sh 'mkdir -p treatment-service/mochawesome-report'
+                    // Create an empty XML file if none exists (prevents SonarQube from failing)
+                    sh 'touch treatment-service/mochawesome-report/mochawesome.xml'
                 }
                 
                 // Run SonarQube analysis
