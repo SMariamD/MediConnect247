@@ -117,8 +117,8 @@ pipeline {
                     sh 'sonar-scanner'
                 }
                 
-                // Wait for quality gate
-                timeout(time: 1, unit: 'HOURS') {
+                // Wait for quality gate, but don't block pipeline if timeout occurs
+                timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: false
                 }
             }
