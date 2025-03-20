@@ -112,9 +112,11 @@ pipeline {
                     sh 'npm run test:coverage || true'
                 }
                 
-                // Run SonarQube analysis
-                withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner'
+                // Run SonarQube analysis with a timeout
+                timeout(time: 5, unit: 'MINUTES') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh 'sonar-scanner -Dsonar.projectVersion=1.0.${BUILD_NUMBER} -X'
+                    }
                 }
                 
                 // Wait for quality gate, but don't block pipeline if timeout occurs
