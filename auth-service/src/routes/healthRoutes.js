@@ -23,8 +23,26 @@ router.get('/', async (req, res) => {
       message: 'OK',
       timestamp: Date.now(),
       service: 'auth-service',
+      version: require('../../package.json').version,
+      environment: process.env.NODE_ENV || 'development',
+      hostname: require('os').hostname(),
+      system: {
+        memory: {
+          free: `${Math.round(require('os').freemem() / 1024 / 1024)} MB`,
+          total: `${Math.round(require('os').totalmem() / 1024 / 1024)} MB`,
+          usage: `${Math.round((require('os').totalmem() - require('os').freemem()) / require('os').totalmem() * 100)}%`
+        },
+        cpu: {
+          cores: require('os').cpus().length,
+          model: require('os').cpus()[0].model,
+          platform: require('os').platform(),
+          architecture: require('os').arch()
+        }
+      },
       database: {
-        status: dbStatus[dbState] || 'unknown'
+        status: dbStatus[dbState] || 'unknown',
+        name: mongoose.connection.name || 'auth-db',
+        host: mongoose.connection.host || 'localhost'
       }
     };
 
