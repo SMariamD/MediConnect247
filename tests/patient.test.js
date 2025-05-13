@@ -1,0 +1,133 @@
+const request = require('supertest');
+const mongoose = require('mongoose');
+const app = require('../patient-service/src/server');
+const authApp = require('../auth-service/src/server');
+
+// Set environment variables for testing
+process.env.MONGODB_URI = 'mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority';
+process.env.JWT_SECRET = 'test_secret';
+process.env.NODE_ENV = 'test';
+
+// Increase the timeout for all tests
+jest.setTimeout(30000);
+
+let authToken;
+
+beforeAll(async () => {
+  // MongoDB connection is handled by the server.js file
+  
+  // Create a test user and get auth token
+  await request(authApp)
+    .post('/api/auth/register')
+    .send({
+      username: 'testpatientuser',
+      password: 'Test@123',
+      email: 'testpatient@example.com',
+      role: 'registration_clerk',
+      firstName: 'Test',
+      lastName: 'User'
+    });
+  
+  const loginRes = await request(authApp)
+    .post('/api/auth/login')
+    .send({
+      username: 'testpatientuser',
+      password: 'Test@123'
+    });
+  
+  authToken = loginRes.body.token;
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+});
+
+describe('Patient Registration Service', () => {
+  let patientId;
+  
+  // Test patient registration
+  test('should register a new patient', async () => {
+    const res = await request(app)
+      .post('/api/patients')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        firstName: 'John',
+        lastName: 'Doe',
+        dob: '1990-01-01',
+        gender: 'male',
+        contactNumber: '1234567890',
+        email: 'john.doe@example.com',
+        address: {
+          street: '123 Main St',
+          city: 'Anytown',
+          state: 'Anystate',
+          zipCode: '12345',
+          country: 'USA'
+        },
+        emergencyContact: {
+          name: 'Jane Doe',
+          relationship: 'Spouse',
+          contactNumber: '0987654321'
+        },
+        medicalHistory: {
+          allergies: ['Penicillin'],
+          chronicConditions: ['Hypertension'],
+          currentMedications: ['Lisinopril'],
+          pastSurgeries: []
+        },
+        insuranceInfo: {
+          provider: 'Health Insurance Co',
+          policyNumber: 'POL123456',
+          groupNumber: 'GRP789'
+        }
+      });
+    
+    expect(res.statusCode).toEqual(201);
+    expect(res.body).toHaveProperty('patientId');
+    patientId = res.body.patientId;
+  });
+
+  // Test get patient by ID
+  test('should get patient by ID', async () => {
+    const res = await request(app)
+      .get(`/api/patients/${patientId}`)
+      .set('Authorization', `Bearer ${authToken}`);
+    
+    expect(res.statusCode).toEqual(200);
+    expect(res.body).toHaveProperty('firstName', 'John');
+    expect(res.body).toHaveProperty('lastName', 'Doe');
+  });
+
+  // Test update patient
+  test('should update patient information', async () => {
+    const res = await request(app)
+      .put(`/api/patients/${patientId}`)
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        contactNumber: '5555555555',
+        email: 'john.updated@example.com'
+      });
+    
+    expect(res.statusCode).toEqual(200);
+    
+    // Verify the update
+    const getRes = await request(app)
+      .get(`/api/patients/${patientId}`)
+      .set('Authorization', `Bearer ${authToken}`);
+    
+    expect(getRes.body).toHaveProperty('contactNumber', '5555555555');
+    expect(getRes.body).toHaveProperty('email', 'john.updated@example.com');
+  });
+
+  // Test search patients
+  test('should search patients by name', async () => {
+    const res = await request(app)
+      .get('/api/patients/search?name=John')
+      .set('Authorization', `Bearer ${authToken}`);
+    
+    expect(res.statusCode).toEqual(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThan(0);
+    expect(res.body[0]).toHaveProperty('firstName', 'John');
+  });
+});

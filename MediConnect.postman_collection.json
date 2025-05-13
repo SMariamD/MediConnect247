@@ -1,0 +1,1638 @@
+{
+	"info": {
+		"_postman_id": "a7e6f5c8-12d5-4e6a-a90f-7d55b3e3c20c",
+		"name": "MediConnect",
+		"description": "A collection for testing the MediConnect patient information system APIs.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection-level pre-request script to initialize environment variables",
+					"",
+					"// Initialize baseUrl if not already set",
+					"if (!pm.collectionVariables.get('baseUrl')) {",
+					"    pm.collectionVariables.set('baseUrl', 'http://localhost');",
+					"    console.log('Base URL initialized');",
+					"}",
+					"",
+					"// Setup service ports",
+					"pm.variables.set('authServicePort', '3001');",
+					"pm.variables.set('patientServicePort', '3002');",
+					"pm.variables.set('treatmentServicePort', '3003');",
+					"",
+					"// Initialize collection variables if they don't exist",
+					"if (!pm.collectionVariables.get('token')) {",
+					"    pm.collectionVariables.set('token', '');",
+					"}",
+					"if (!pm.collectionVariables.get('patientID')) {",
+					"    pm.collectionVariables.set('patientID', '');",
+					"}",
+					"if (!pm.collectionVariables.get('treatmentID')) {",
+					"    pm.collectionVariables.set('treatmentID', '');",
+					"}",
+					"if (!pm.collectionVariables.get('referralID')) {",
+					"    pm.collectionVariables.set('referralID', '');",
+					"}",
+					"if (!pm.collectionVariables.get('doctorToken')) {",
+					"    pm.collectionVariables.set('doctorToken', '');",
+					"}",
+					"",
+					"// Log current environment",
+					"console.log('Environment Ready:');",
+					"console.log('- Auth Service: ' + pm.collectionVariables.get('baseUrl') + ':' + pm.variables.get('authServicePort'));",
+					"console.log('- Patient Service: ' + pm.collectionVariables.get('baseUrl') + ':' + pm.variables.get('patientServicePort'));",
+					"console.log('- Treatment Service: ' + pm.collectionVariables.get('baseUrl') + ':' + pm.variables.get('treatmentServicePort'));",
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection-level test script",
+					"",
+					"// Log any errors that occurred during the request",
+					"if (pm.response.code >= 400) {",
+					"    console.error('Request failed with status code: ' + pm.response.code);",
+					"    console.error('Response: ' + pm.response.text());",
+					"}",
+					"",
+					"// Global error handling",
+					"if (pm.response.code >= 400) {",
+					"    console.error('Request failed:', pm.request.url.toString());",
+					"    console.error('Status:', pm.response.code);",
+					"    console.error('Response:', pm.response.text());",
+					"}"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Auth Service",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admintest\",\n    \"password\": \"Admin123\",\n    \"email\": \"admin@mediconnect.com\",\n    \"fullName\": \"Admin User\",\n    \"role\": \"admin\",\n    \"department\": \"Administration\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/register",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new user"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (pm.response.code === 200 && jsonData.token) {",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Auth token saved to collection variables');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admintest\",\n    \"password\": \"Admin123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login and get JWT token"
+					},
+					"response": []
+				},
+				{
+					"name": "Register Registration Clerk",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Skip registration if users already exist",
+									"if (pm.collectionVariables.get(\"usersExist\") === \"true\") {",
+									"    pm.request.to.skip = true;",
+									"    console.log('Skipping clerk registration as user already exists');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"clerktest\",\n    \"password\": \"Clerk123\",\n    \"email\": \"clerk@mediconnect.com\",\n    \"fullName\": \"Registration Clerk\",\n    \"role\": \"registration_clerk\",\n    \"department\": \"Admissions\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/register",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a registration clerk"
+					},
+					"response": []
+				},
+				{
+					"name": "Register Doctor",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Skip registration if users already exist",
+									"if (pm.collectionVariables.get(\"usersExist\") === \"true\") {",
+									"    pm.request.to.skip = true;",
+									"    console.log('Skipping doctor registration as user already exists');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Registration status check\", function () {",
+									"    // Either user created successfully (201) or user already exists (400)",
+									"    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+									"    ",
+									"    if (pm.response.code === 400) {",
+									"        pm.expect(jsonData.message).to.include(\"already exists\");",
+									"        console.log(\"User already exists, proceeding to login\");",
+									"    } else {",
+									"        pm.expect(jsonData.message).to.include(\"registered successfully\");",
+									"    }",
+									"});",
+									"",
+									"// Store user credentials for next steps regardless of registration outcome",
+									"pm.collectionVariables.set(\"doctorUsername\", \"doctortest\");",
+									"pm.collectionVariables.set(\"doctorPassword\", \"Doctor123\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"doctortest\",\n    \"password\": \"Doctor123\",\n    \"email\": \"doctor@mediconnect.com\",\n    \"fullName\": \"Doctor User\",\n    \"role\": \"doctor\",\n    \"department\": \"Medicine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/register",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a doctor user"
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Doctor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (pm.response.code === 200 && jsonData.token) {",
+									"    pm.collectionVariables.set('doctorToken', jsonData.token);",
+									"    console.log('Doctor token saved to collection variables');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"doctortest\",\n    \"password\": \"Doctor123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login as doctor and get JWT token"
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Registration Clerk",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (pm.response.code === 200 && jsonData.token) {",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Auth token saved to collection variables');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"clerktest\",\n    \"password\": \"Clerk123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login as registration clerk and get JWT token"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3001/api/auth/me",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						},
+						"description": "Get information about the currently logged-in user"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication service endpoints"
+		},
+		{
+			"name": "Patient Service",
+			"item": [
+				{
+					"name": "Register Patient",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (pm.response.code === 201 && jsonData.patient && jsonData.patient.patientID) {",
+									"    pm.collectionVariables.set('patientID', jsonData.patient.patientID);",
+									"    console.log('Patient ID saved to collection variables: ' + jsonData.patient.patientID);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\",\n    \"dateOfBirth\": \"1985-05-15\",\n    \"gender\": \"Male\",\n    \"address\": {\n        \"street\": \"123 Main St\",\n        \"city\": \"Anytown\",\n        \"state\": \"State\",\n        \"zipCode\": \"12345\",\n        \"country\": \"Country\"\n    },\n    \"contactInformation\": {\n        \"phoneNumber\": \"555-123-4567\",\n        \"email\": \"john.doe@example.com\"\n    },\n    \"emergencyContacts\": [\n        {\n            \"name\": \"Jane Doe\",\n            \"relationship\": \"Spouse\",\n            \"phoneNumber\": \"555-987-6543\"\n        }\n    ],\n    \"insurance\": {\n        \"provider\": \"Health Insurance Co\",\n        \"policyNumber\": \"POLICY123456\",\n        \"groupNumber\": \"GROUP789\"\n    },\n    \"medicalHistory\": {\n        \"allergies\": [\"Penicillin\"],\n        \"chronicConditions\": [\"Hypertension\"],\n        \"currentMedications\": [\"Lisinopril 10mg\"]\n    },\n    \"registrationType\": \"OPD\",\n    \"department\": \"General\",\n    \"currentComplaint\": \"Fever and headache for 2 days\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3002/api/patients/register",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3002",
+							"path": [
+								"api",
+								"patients",
+								"register"
+							]
+						},
+						"description": "Register a new patient"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Patients",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3002/api/patients?page=1&limit=10",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3002",
+							"path": [
+								"api",
+								"patients"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "department",
+									"value": "Medicine",
+									"disabled": true
+								},
+								{
+									"key": "registrationType",
+									"value": "OPD",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "Active",
+									"disabled": true
+								},
+								{
+									"key": "search",
+									"value": "John",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all patients with pagination and filtering options"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Patient",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3002/api/patients/{{patientID}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3002",
+							"path": [
+								"api",
+								"patients",
+								"{{patientID}}"
+							]
+						},
+						"description": "Get patient by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Patient",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"address\": {\n        \"street\": \"456 New St\",\n        \"city\": \"Dubai\",\n        \"state\": \"Dubai\",\n        \"zipCode\": \"12345\",\n        \"country\": \"UAE\"\n    },\n    \"contactInformation\": {\n        \"phone\": \"+971501234567\",\n        \"email\": \"john.updated@example.com\"\n    },\n    \"status\": \"Active\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3002/api/patients/{{patientID}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3002",
+							"path": [
+								"api",
+								"patients",
+								"{{patientID}}"
+							]
+						},
+						"description": "Update a patient's information"
+					},
+					"response": []
+				}
+			],
+			"description": "Patient registration service endpoints"
+		},
+		{
+			"name": "Treatment Service",
+			"item": [
+				{
+					"name": "Create Treatment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (pm.response.code === 201 && jsonData.treatment && jsonData.treatment.treatmentId) {",
+									"    pm.collectionVariables.set('treatmentID', jsonData.treatment.treatmentId);",
+									"    console.log('Treatment ID saved to collection variables: ' + jsonData.treatment.treatmentId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patientId\": \"{{patientID}}\",\n    \"treatmentId\": \"TR-{{$timestamp}}\",\n    \"diagnosis\": {\n        \"primary\": \"Common Cold\",\n        \"secondary\": [\"Mild Dehydration\"]\n    },\n    \"treatmentPlan\": \"Rest, fluids, and paracetamol for fever\",\n    \"department\": \"Medicine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3003/api/treatments",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3003",
+							"path": [
+								"api",
+								"treatments"
+							]
+						},
+						"description": "Create a new treatment for a patient"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Patient Treatments",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3003/api/treatments/patient/{{patientID}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3003",
+							"path": [
+								"api",
+								"treatments",
+								"patient",
+								"{{patientID}}"
+							]
+						},
+						"description": "Get all treatments for a patient"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Treatment",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3003/api/treatments/{{treatmentID}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3003",
+							"path": [
+								"api",
+								"treatments",
+								"{{treatmentID}}"
+							]
+						},
+						"description": "Get a specific treatment by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Add Vital Signs",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"temperature\": 38.5,\n    \"bloodPressureSystolic\": 120,\n    \"bloodPressureDiastolic\": 80,\n    \"pulseRate\": 88,\n    \"respiratoryRate\": 18,\n    \"oxygenSaturation\": 96\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3003/api/treatments/{{treatmentID}}/vital-signs",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3003",
+							"path": [
+								"api",
+								"treatments",
+								"{{treatmentID}}",
+								"vital-signs"
+							]
+						},
+						"description": "Add vital signs to a treatment"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Referral",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (pm.response.code === 201 && jsonData.referralId) {",
+									"    pm.collectionVariables.set('referralID', jsonData.referralId);",
+									"    console.log('Referral ID saved to collection variables: ' + jsonData.referralId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patientId\": \"{{patientID}}\",\n    \"referralId\": \"RF-{{$timestamp}}\",\n    \"referringDepartment\": \"Medicine\",\n    \"toService\": \"Radiology\",\n    \"toDepartment\": \"Cardiology\",\n    \"reasonForReferral\": \"Further evaluation of cardiac symptoms\",\n    \"clinicalInformation\": \"Patient presented with fever and chest discomfort. Initial assessment suggests possible underlying cardiac issue.\",\n    \"urgency\": \"Routine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3003/api/referrals",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3003",
+							"path": [
+								"api",
+								"referrals"
+							]
+						},
+						"description": "Create a new referral for a patient"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Patient Referrals",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3003/api/referrals/patient/{{patientID}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3003",
+							"path": [
+								"api",
+								"referrals",
+								"patient",
+								"{{patientID}}"
+							]
+						},
+						"description": "Get all referrals for a patient"
+					},
+					"response": []
+				}
+			],
+			"description": "Treatment and referral service endpoints"
+		},
+		{
+			"name": "End-to-End Workflow",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Set standard test credentials",
+							"pm.collectionVariables.set(\"adminUsername\", \"admintest\");",
+							"pm.collectionVariables.set(\"adminPassword\", \"Admin123\");",
+							"pm.collectionVariables.set(\"clerkUsername\", \"clerktest\");",
+							"pm.collectionVariables.set(\"clerkPassword\", \"Clerk123\");",
+							"pm.collectionVariables.set(\"doctorUsername\", \"doctortest\");",
+							"pm.collectionVariables.set(\"doctorPassword\", \"Doctor123\");",
+							"",
+							"// Individual requests will check if users exist"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"item": [
+				{
+					"name": "User Existence Check - Pre-test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Note in the console whether we're in a fresh environment or not",
+									"if (pm.response.code === 404) {",
+									"    console.log('✓ User does not exist yet - will perform fresh registration');",
+									"    pm.collectionVariables.set(\"usersExist\", \"false\");",
+									"} else if (pm.response.code === 200) {",
+									"    console.log('⚠ User already exists - registration will be skipped');",
+									"    pm.collectionVariables.set(\"usersExist\", \"true\");",
+									"} else {",
+									"    console.log('❌ Unexpected response from server: ' + pm.response.code);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/user/admintest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"user",
+								"admintest"
+							]
+						},
+						"description": "This is a helper request that checks if users already exist in the system before we try to register them."
+					},
+					"response": []
+				},
+				{
+					"name": "1. Register Admin",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Skip registration if users already exist",
+									"if (pm.collectionVariables.get(\"usersExist\") === \"true\") {",
+									"    pm.request.to.skip = true;",
+									"    console.log('Skipping admin registration as user already exists');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Registration status check\", function () {",
+									"    // Either user created successfully (201) or user already exists (400)",
+									"    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+									"    ",
+									"    if (pm.response.code === 400) {",
+									"        pm.expect(jsonData.message).to.include(\"already exists\");",
+									"        console.log(\"User already exists, proceeding to login\");",
+									"    } else {",
+									"        pm.expect(jsonData.message).to.include(\"registered successfully\");",
+									"    }",
+									"});",
+									"",
+									"// Store user credentials for next steps regardless of registration outcome",
+									"pm.collectionVariables.set(\"adminUsername\", \"admintest\");",
+									"pm.collectionVariables.set(\"adminPassword\", \"Admin123\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admintest\",\n    \"password\": \"Admin123\",\n    \"email\": \"admin@mediconnect.com\",\n    \"fullName\": \"Admin User\",\n    \"role\": \"admin\",\n    \"department\": \"Administration\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Login successful\", function () {",
+									"    pm.expect(jsonData.token).to.exist;",
+									"});",
+									"",
+									"// Save the token for subsequent requests",
+									"pm.collectionVariables.set(\"adminToken\", jsonData.token);",
+									"console.log('Admin token saved to collection variables');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admintest\",\n    \"password\": \"Admin123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. Register Registration Clerk",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Skip registration if users already exist",
+									"if (pm.collectionVariables.get(\"usersExist\") === \"true\") {",
+									"    pm.request.to.skip = true;",
+									"    console.log('Skipping clerk registration as user already exists');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Registration status check\", function () {",
+									"    // Either user created successfully (201) or user already exists (400)",
+									"    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+									"    ",
+									"    if (pm.response.code === 400) {",
+									"        pm.expect(jsonData.message).to.include(\"already exists\");",
+									"        console.log(\"User already exists, proceeding to login\");",
+									"    } else {",
+									"        pm.expect(jsonData.message).to.include(\"registered successfully\");",
+									"    }",
+									"});",
+									"",
+									"// Store user credentials for next steps regardless of registration outcome",
+									"pm.collectionVariables.set(\"clerkUsername\", \"clerktest\");",
+									"pm.collectionVariables.set(\"clerkPassword\", \"Clerk123\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"clerktest\",\n    \"password\": \"Clerk123\",\n    \"email\": \"clerk@mediconnect.com\",\n    \"fullName\": \"Registration Clerk\",\n    \"role\": \"registration_clerk\",\n    \"department\": \"Admissions\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. Login as Clerk",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Login successful\", function () {",
+									"    pm.expect(jsonData.token).to.exist;",
+									"});",
+									"",
+									"// Save the token for subsequent requests",
+									"pm.collectionVariables.set(\"clerkToken\", jsonData.token);",
+									"console.log('Clerk token saved to collection variables');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"clerktest\",\n    \"password\": \"Clerk123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. Register Doctor",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Skip registration if users already exist",
+									"if (pm.collectionVariables.get(\"usersExist\") === \"true\") {",
+									"    pm.request.to.skip = true;",
+									"    console.log('Skipping doctor registration as user already exists');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Registration status check\", function () {",
+									"    // Either user created successfully (201) or user already exists (400)",
+									"    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+									"    ",
+									"    if (pm.response.code === 400) {",
+									"        pm.expect(jsonData.message).to.include(\"already exists\");",
+									"        console.log(\"User already exists, proceeding to login\");",
+									"    } else {",
+									"        pm.expect(jsonData.message).to.include(\"registered successfully\");",
+									"    }",
+									"});",
+									"",
+									"// Store user credentials for next steps regardless of registration outcome",
+									"pm.collectionVariables.set(\"doctorUsername\", \"doctortest\");",
+									"pm.collectionVariables.set(\"doctorPassword\", \"Doctor123\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"doctortest\",\n    \"password\": \"Doctor123\",\n    \"email\": \"doctor@mediconnect.com\",\n    \"fullName\": \"Doctor User\",\n    \"role\": \"doctor\",\n    \"department\": \"Medicine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. Login as Doctor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Login successful\", function () {",
+									"    pm.expect(jsonData.token).to.exist;",
+									"});",
+									"",
+									"// Save the token for subsequent requests",
+									"pm.collectionVariables.set(\"doctorToken\", jsonData.token);",
+									"console.log('Doctor token saved to collection variables');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"doctortest\",\n    \"password\": \"Doctor123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{authServicePort}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{authServicePort}}",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. Register Patient",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Patient registered successfully\", function () {",
+									"    pm.expect(jsonData.patientId).to.exist;",
+									"});",
+									"",
+									"// Save the patientId for subsequent requests",
+									"if (jsonData.patientId) {",
+									"    pm.collectionVariables.set(\"patientID\", jsonData.patientId);",
+									"    console.log('Patient ID saved to collection variables: ' + jsonData.patientId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{clerkToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"personalInfo\": {\n        \"firstName\": \"John\",\n        \"lastName\": \"Doe\",\n        \"dateOfBirth\": \"1980-01-01\",\n        \"gender\": \"Male\",\n        \"maritalStatus\": \"Single\",\n        \"occupation\": \"Engineer\"\n    },\n    \"contactInfo\": {\n        \"email\": \"john.doe@example.com\",\n        \"phone\": \"+1234567890\",\n        \"address\": {\n            \"street\": \"123 Main St\",\n            \"city\": \"Anytown\",\n            \"state\": \"CA\",\n            \"postalCode\": \"12345\",\n            \"country\": \"USA\"\n        }\n    },\n    \"medicalInfo\": {\n        \"bloodType\": \"O+\",\n        \"allergies\": [\"Penicillin\"],\n        \"currentMedications\": [\"None\"],\n        \"pastMedicalHistory\": \"No significant history\"\n    },\n    \"emergencyContact\": {\n        \"name\": \"Jane Doe\",\n        \"relationship\": \"Spouse\",\n        \"phone\": \"+1987654321\"\n    },\n    \"department\": \"Medicine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{patientServicePort}}/api/patients/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{patientServicePort}}",
+							"path": [
+								"api",
+								"patients",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. Create Treatment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Treatment created successfully\", function () {",
+									"    pm.expect(jsonData.treatment).to.exist;",
+									"    pm.expect(jsonData.treatment.treatmentId).to.exist;",
+									"});",
+									"",
+									"// Save the treatmentId for subsequent requests",
+									"if (jsonData.treatment && jsonData.treatment.treatmentId) {",
+									"    pm.collectionVariables.set(\"treatmentID\", jsonData.treatment.treatmentId);",
+									"    console.log('Treatment ID saved to collection variables: ' + jsonData.treatment.treatmentId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patientId\": \"{{patientID}}\",\n    \"treatmentId\": \"TR-{{$timestamp}}\",\n    \"diagnosis\": {\n        \"primary\": \"Common Cold\",\n        \"secondary\": [\"Mild Dehydration\"]\n    },\n    \"treatmentPlan\": \"Rest, fluids, and paracetamol for fever\",\n    \"department\": \"Medicine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{treatmentServicePort}}/api/treatments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{treatmentServicePort}}",
+							"path": [
+								"api",
+								"treatments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. Create Referral",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Referral created successfully\", function () {",
+									"    pm.expect(jsonData.referralId).to.exist;",
+									"});",
+									"",
+									"// Save the referralId for subsequent requests",
+									"if (jsonData.referralId) {",
+									"    pm.collectionVariables.set(\"referralID\", jsonData.referralId);",
+									"    console.log('Referral ID saved to collection variables: ' + jsonData.referralId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patientId\": \"{{patientID}}\",\n    \"referralId\": \"RF-{{$timestamp}}\",\n    \"referringDepartment\": \"Medicine\",\n    \"toService\": \"Radiology\",\n    \"toDepartment\": \"Cardiology\",\n    \"reasonForReferral\": \"Further evaluation of cardiac symptoms\",\n    \"clinicalInformation\": \"Patient presented with fever and chest discomfort. Initial assessment suggests possible underlying cardiac issue.\",\n    \"urgency\": \"Routine\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}:{{treatmentServicePort}}/api/referrals",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{treatmentServicePort}}",
+							"path": [
+								"api",
+								"referrals"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. Get Patient Details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Patient retrieved successfully\", function () {",
+									"    pm.expect(jsonData).to.exist;",
+									"    pm.expect(jsonData.patientId).to.equal(pm.collectionVariables.get(\"patientID\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}:{{patientServicePort}}/api/patients/{{patientID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{patientServicePort}}",
+							"path": [
+								"api",
+								"patients",
+								"{{patientID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11. Get Patient Treatments",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Treatments retrieved successfully\", function () {",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(jsonData.length).to.be.at.least(1);",
+									"    pm.expect(jsonData[0].patientId).to.equal(pm.collectionVariables.get(\"patientID\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}:{{treatmentServicePort}}/api/treatments/patient/{{patientID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{treatmentServicePort}}",
+							"path": [
+								"api",
+								"treatments",
+								"patient",
+								"{{patientID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12. Get Patient Referrals",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Referrals retrieved successfully\", function () {",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(jsonData.length).to.be.at.least(1);",
+									"    pm.expect(jsonData[0].patientId).to.equal(pm.collectionVariables.get(\"patientID\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}:{{treatmentServicePort}}/api/referrals/patient/{{patientID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"port": "{{treatmentServicePort}}",
+							"path": [
+								"api",
+								"referrals",
+								"patient",
+								"{{patientID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Complete end-to-end workflow demonstration from user registration to patient referrals"
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "adminToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "doctorToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "clerkToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "patientID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "treatmentID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "referralID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "doctorUsername",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "doctorPassword",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "adminUsername",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "adminPassword",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "clerkUsername",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "clerkPassword",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "usersExist",
+			"value": "false",
+			"type": "string"
+		}
+	]
+}

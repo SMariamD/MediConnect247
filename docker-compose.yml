@@ -1,0 +1,49 @@
+version: '3'
+
+services:
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=mediconnect360_secret_key_2025
+    volumes:
+      - ./auth-service:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+  patient-service:
+    build: ./patient-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=mediconnect360_secret_key_2025
+      - AUTH_SERVICE_URL=http://auth-service:3001
+    volumes:
+      - ./patient-service:/app
+      - /app/node_modules
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+
+  treatment-service:
+    build: ./treatment-service
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - MONGODB_URI=mongodb+srv://fso3000:pbcxv0IS0AXew2W5@cluster0.yqtf5.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=mediconnect360_secret_key_2025
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - PATIENT_SERVICE_URL=http://patient-service:3002
+    volumes:
+      - ./treatment-service:/app
+      - /app/node_modules
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - patient-service
